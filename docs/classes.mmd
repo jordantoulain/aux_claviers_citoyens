@@ -1,0 +1,79 @@
+---
+title: Aux Claviers Citoyens — Diagramme de classes
+---
+classDiagram
+direction LR
+
+class Utilisateur {
+  +UUID id
+  +String email
+  -String motDePasse
+  +String nom
+  +login(email, motDePasse) bool
+  +modifierMotDePasse(nouveau) void
+}
+
+class Jeu {
+  +UUID id
+  +String titre
+  +String urlImage
+}
+
+class Evenement {
+  +UUID id
+  +String libelle
+}
+
+class Bareme {
+  +int points
+}
+
+class Tournoi {
+  +UUID id
+  +String nom
+  +bool statut
+  +Date dateDebut
+  +Date dateFin
+  +int nbEquipes
+  +getClassement() List~Equipe~
+}
+
+class Equipe {
+  +UUID id
+  +String nom
+  +String urlImage
+  +int points
+  +ajouterJoueur(Joueur) void
+  +retirerJoueur(Joueur) void
+}
+
+class Joueur {
+  +UUID id
+  +String tagname
+  +String urlAvatar
+}
+
+class Round {
+  +UUID id
+  +int numero
+}
+
+class Match {
+  +UUID id
+  +int numero
+  +majScore(Equipe, int) void
+}
+
+class Participation {
+  +int score
+}
+
+Tournoi "0..*" --> "1" Jeu : se joue sur
+Tournoi "1" *-- "0..*" Equipe : inscrit
+Tournoi "1" *-- "0..*" Round : se compose de
+Round "1" *-- "0..*" Match : contient
+Equipe "0..*" o-- "0..*" Joueur : membres
+Match "1" *-- "2..*" Participation
+Participation "0..*" --> "1" Equipe
+Jeu "1" -- "0..*" Bareme
+Bareme "0..*" --> "1" Evenement
