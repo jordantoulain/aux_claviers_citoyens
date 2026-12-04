@@ -1,0 +1,55 @@
+name: API Spring Boot CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  test-and-javadoc:
+    name: Build, Tests & Javadoc
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+          cache-dependency-path: api/pom.xml
+
+      - name: Run unit and integration tests
+        run: mvn -B test
+
+      - name: Generate Javadoc
+        run: mvn -B javadoc:javadoc
+
+      - name: Upload Surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-reports
+          path: api/target/surefire-reports
+          if-no-files-found: ignore
+
+      - name: Upload Javadoc artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-javadoc
+          path: api/target/reports/apidocs

@@ -133,25 +133,29 @@ D'après le cahier des charges développement (`v2.3`), les principales entités
 ## ⚙️ Architecture et DevOps
 
 Conformément aux directives du cahier des charges pour faciliter la collaboration avec l'équipe réseau/ops :
-- **Conteneurisation obligatoire** : l'infrastructure est définie dans [docker-compose.yml](./docker-compose.yml) avec les services actuellement provisionnés :
+- **Conteneurisation obligatoire** : l'infrastructure est définie dans [docker-compose.yml](./docker-compose.yml) avec les services provisionnés :
   - `postgres` (`postgres:17`, port `5432`, volume persistant `postgres_data`, healthcheck `pg_isready`) ;
-  - `pgadmin` (`dpage/pgadmin4:latest`, port `5050` -> `80`, volume persistant `pgadmin_data`, `PGADMIN_CONFIG_SERVER_MODE=False`, dépendant de `postgres` healthy).
-  - *(Les services applicatifs API Spring Boot, front-end Next.js Client `GET` et front-end Next.js Admin protégé seront intégrés au fur et à mesure de l'avancement ; l'application mobile React Native consommera l'API REST.)*
+  - `pgadmin` (`dpage/pgadmin4:latest`, port `5050` -> `80`, volume persistant `pgadmin_data`, `PGADMIN_CONFIG_SERVER_MODE=False`, dépendant de `postgres` healthy) ;
+  - `api` (**Spring Boot / Java 21**, dossier [`api/`](./api), port `8080`, migrations **Flyway** automatiques et documentation **Swagger / OpenAPI 3**, dépendant de `postgres` healthy) ;
+  - `web-client` (**Next.js + Tailwind CSS**, dossier [`web-client/`](./web-client), port `3000`, interface publique en **lecture seule `GET`** avec vue classique et vue en arbre des tournois) ;
+  - `web-admin` (**Next.js + Tailwind CSS**, dossier [`web-admin/`](./web-admin), port `3001`, interface d'administration protégée par session).
+- **Architecture** : Backend ([`api/`](./api)) et Front-ends ([`web-client/`](./web-client), [`web-admin/`](./web-admin)) organisés par features métier (`auth`, `utilisateur`, `jeu`, `tournoi`, `equipe`, `joueur`, `round`, `match`).
 - **Variables d'environnement** :
   - [.env.example](./.env.example) : fichier modèle committable listant les variables requises.
   - `.env` (et éventuels `.env.*.local`) : fichiers locaux spécifiques à chaque environnement, **non committables** (ignorés via [.gitignore](./.gitignore)).
-- **Base de données** : migrations et/ou script d'import accompagnés d'une procédure d'initialisation et de remplissage (*seed*).
+- **Base de données** : migrations Flyway versionnées (`api/src/main/resources/db/migration/V1__init_schema.sql` et `V2__seed_data.sql` pour le jeu de données initiales).
 - **Intégration continue (CI)** : recommandée et scriptée dans le dépôt (ex. GitHub Actions / GitLab CI).
 
 ---
 
 ## 🚀 Installation et déploiement
 
-> **Note** : L'infrastructure de base de données (`postgres` + `pgadmin`) est en place dans [docker-compose.yml](./docker-compose.yml) ; le code applicatif (API et front-end) est en cours d'intégration.
+> **Note** : L'infrastructure (`postgres` + `pgadmin` + `api` Spring Boot) est prête dans [docker-compose.yml](./docker-compose.yml) ; les interfaces front-end Next.js et mobile sont à venir.
 
 ### Prérequis
 - [Git](https://git-scm.com/)
 - [Docker](https://www.docker.com/) et **Docker Compose** (v2+)
+- *(Optionnel, pour exécution/tests hors Docker)* **Java 21** et **Maven 3.9+**
 
 ### Démarrage rapide
 
@@ -169,17 +173,31 @@ Conformément aux directives du cahier des charges pour faciliter la collaborati
    Variables utilisées par [docker-compose.yml](./docker-compose.yml) :
    - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`
    - `PGADMIN_EMAIL`, `PGADMIN_PASSWORD`
+   - `API_PORT`, `CORS_ALLOWED_ORIGINS`, `SESSION_COOKIE_NAME`, `SESSION_COOKIE_SECURE`
 
 3. **Démarrer les services Docker :**
    ```bash
-   docker compose up -d
+   docker compose up -d --build
    ```
 
 4. **Accéder aux services :**
+   - **Front-end Client (public)** : [http://localhost:3000](http://localhost:3000)
+   - **Front-end Admin (protégé)** : [http://localhost:3001](http://localhost:3001)
+   - **API REST** : [http://localhost:8080](http://localhost:8080)
+   - **Swagger UI** : [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+   - **Spécification OpenAPI (JSON)** : [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
    - **PostgreSQL** : `localhost:5432` (base définie par `POSTGRES_DB`)
    - **pgAdmin 4** : [http://localhost:5050](http://localhost:5050)
 
-5. **Arrêter les services :**
+5. **Tests & génération de la Javadoc :**
+   ```bash
+   cd api
+   mvn test
+   mvn javadoc:javadoc
+   ```
+   La documentation Javadoc générée est disponible dans `api/target/reports/apidocs/index.html`.
+
+6. **Arrêter les services :**
    ```bash
    docker compose down
    ```
