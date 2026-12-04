@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --surface-canvas: #f3f4f7;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-strong: rgba(255, 255, 255, 0.92);
+  --surface-muted: rgba(241, 243, 247, 0.78);
+  --ink-primary: #11141a;
+  --ink-secondary: #5a6270;
+}
+
+html,
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Style épuré sans arrondis, sans bordures et sans ombres */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.tricolor-ribbon {
+  background: linear-gradient(
+    90deg,
+    #000091 0%,
+    #000091 33.3333%,
+    #ffffff 33.3333%,
+    #ffffff 66.6666%,
+    #e1000f 66.6666%,
+    #e1000f 100%
+  );
+}
+
+.glass-panel {
+  background: var(--surface-glass);
+  backdrop-filter: blur(26px) saturate(135%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+}
+
+.glass-panel-strong {
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(30px) saturate(140%);
+  -webkit-backdrop-filter: blur(30px) saturate(140%);
+}
+
+.glass-muted {
+  background: var(--surface-muted);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
