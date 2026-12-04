@@ -1,5 +1,6 @@
 package fr.cnd.auxclavierscitoyens.features.equipe.dto;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -14,6 +15,7 @@ public record UpdateEquipeRequestDto(
         String nom,
 
         @Size(max = 500, message = "L'URL de l'image ne doit pas dépasser 500 caractères.")
+        @Pattern(regexp = "^$|^https://\\S+$", message = "L'URL doit commencer par https:// et ne pas contenir d'espace.")
         String urlImage,
 
         Integer points

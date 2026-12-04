@@ -20,12 +20,15 @@ export default function RegisterPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const user = await authApi.register({
+      await authApi.register({
         email,
         motDePasse,
         nom: nom.trim() || undefined,
       });
-      setUser(user);
+      // Premier compte : la session est ouverte sur le nouveau compte.
+      // Administrateur connecté : il conserve sa propre session.
+      const current = await authApi.me();
+      setUser(current);
       router.replace("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Inscription impossible.");
@@ -42,7 +45,8 @@ export default function RegisterPage() {
         </p>
         <h1 className="text-2xl font-semibold text-[#11141A]">Inscription</h1>
         <p className="text-xs text-[#5A6270]">
-          Créez un compte organisateur pour accéder au back-office.
+          Réservé aux administrateurs connectés (ou à la création du tout
+          premier compte).
         </p>
       </div>
 

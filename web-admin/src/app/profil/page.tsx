@@ -8,6 +8,7 @@ export default function ProfilPage() {
   const { user, refreshUser } = useAuth();
   const [email, setEmail] = useState(user?.email ?? "");
   const [nom, setNom] = useState(user?.nom ?? "");
+  const [motDePasseActuel, setMotDePasseActuel] = useState("");
   const [nouveauMotDePasse, setNouveauMotDePasse] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,8 +34,10 @@ export default function ProfilPage() {
     setMessage(null);
     try {
       const res = await utilisateurApi.updatePassword(user.id, {
+        motDePasseActuel,
         nouveauMotDePasse,
       });
+      setMotDePasseActuel("");
       setNouveauMotDePasse("");
       setMessage(res.message);
     } catch (err) {
@@ -107,8 +110,19 @@ export default function ProfilPage() {
           <input
             type="password"
             required
+            maxLength={48}
+            autoComplete="current-password"
+            value={motDePasseActuel}
+            onChange={(e) => setMotDePasseActuel(e.target.value)}
+            placeholder="Mot de passe actuel"
+            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+          />
+          <input
+            type="password"
+            required
             minLength={8}
             maxLength={48}
+            autoComplete="new-password"
             value={nouveauMotDePasse}
             onChange={(e) => setNouveauMotDePasse(e.target.value)}
             placeholder="Nouveau mot de passe (8 à 48 caractères)"

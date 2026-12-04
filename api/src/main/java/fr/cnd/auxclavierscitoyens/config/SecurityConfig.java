@@ -109,7 +109,7 @@ public class SecurityConfig {
                                 "/api/joueurs/**",
                                 "/api/rounds/**")
                         .permitAll()
-                        .anyRequest().authenticated());
+                        .anyRequest().hasRole("ADMIN"));
 
         return http.build();
     }

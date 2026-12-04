@@ -58,9 +58,11 @@ public class AuthController {
     }
 
     /**
-     * Inscrit un nouvel utilisateur et ouvre sa session.
+     * Crée un compte administrateur (réservé aux administrateurs connectés, sauf pour le
+     * tout premier compte).
      *
-     * @param request      données d'inscription
+     * @param request        données d'inscription
+     * @param authentication session courante ({@code null} si anonyme)
      * @param httpRequest  requête HTTP
      * @param httpResponse réponse HTTP
      * @return profil créé (HTTP 201)
@@ -69,10 +71,11 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<AuthUserResponseDto> register(
             @Valid @RequestBody RegisterRequestDto request,
+            Authentication authentication,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(authService.register(request, httpRequest, httpResponse));
+                .body(authService.register(request, authentication, httpRequest, httpResponse));
     }
 
     /**

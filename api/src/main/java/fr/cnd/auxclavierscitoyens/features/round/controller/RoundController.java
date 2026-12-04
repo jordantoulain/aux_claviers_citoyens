@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -73,7 +74,7 @@ public class RoundController {
     @PostMapping
     public ResponseEntity<TournoiDetailResponseDto> createRounds(
             @PathVariable UUID tournoiId,
-            @RequestBody List<@Valid CreateRoundItemRequestDto> rounds) {
+            @RequestBody @Size(max = 128, message = "128 rounds maximum par lot.") List<@Valid CreateRoundItemRequestDto> rounds) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(roundService.createRoundsInTournament(tournoiId, rounds));
     }
