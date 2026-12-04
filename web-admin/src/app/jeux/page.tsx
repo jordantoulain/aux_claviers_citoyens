@@ -1,0 +1,320 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { Trash2 } from "lucide-react";
+import { jeuApi } from "@/features/jeu/jeuApi";
+import { EvenementDto, JeuDto } from "@/features/jeu/types";
+
+export default function AdminJeuxPage() {
+  const [jeux, setJeux] = useState<JeuDto[]>([]);
+  const [evenements, setEvenements] = useState<EvenementDto[]>([]);
+  const [titre, setTitre] = useState("");
+  const [urlImage, setUrlImage] = useState("");
+  const [libelle, setLibelle] = useState("");
+  const [baremeInputs, setBaremeInputs] = useState<
+    Record<string, { evenementId: string; points: number }>
+  >({});
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadAll = async () => {
+    const [j, e] = await Promise.all([
+      jeuApi.listGames(),
+      jeuApi.listEvenements(),
+    ]);
+    setJeux(j);
+    setEvenements(e);
+  };
+
+  useEffect(() => {
+    void loadAll();
+  }, []);
+
+  const handleCreateGame = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    try {
+      await jeuApi.createGame({ titre, urlImage });
+      setTitre("");
+      setUrlImage("");
+      setMessage("Jeu ajouté.");
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur création jeu.");
+    }
+  };
+
+  const handleDeleteGame = async (jeuId: string) => {
+    setError(null);
+    setMessage(null);
+    try {
+      await jeuApi.deleteGame(jeuId);
+      setMessage("Jeu supprimé.");
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Suppression impossible.");
+    }
+  };
+
+  const handleCreateEvent = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    try {
+      await jeuApi.createEvenement({ libelle });
+      setLibelle("");
+      setMessage("Évènement créé.");
+      await loadAll();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Erreur création évènement."
+      );
+    }
+  };
+
+  const handleDeleteEvent = async (evenementId: string) => {
+    setError(null);
+    try {
+      await jeuApi.deleteEvenement(evenementId);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Suppression impossible.");
+    }
+  };
+
+  const handleUpsertBareme = async (jeuId: string) => {
+    const entry = baremeInputs[jeuId] ?? {
+      evenementId: evenements[0]?.id ?? "",
+      points: 3,
+    };
+    if (!entry.evenementId) return;
+    setError(null);
+    try {
+      await jeuApi.upsertBareme(jeuId, entry.evenementId, Number(entry.points));
+      setMessage("Barème mis à jour.");
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Mise à jour impossible.");
+    }
+  };
+
+  const handleDeleteBareme = async (jeuId: string, evenementId: string) => {
+    setError(null);
+    try {
+      await jeuApi.deleteBareme(jeuId, evenementId);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Suppression impossible.");
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="glass-panel-strong p-8">
+        <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
+          Disciplines &amp; Règles
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold text-[#11141A]">
+          Jeux, évènements et barèmes
+        </h1>
+      </div>
+
+      {error && (
+        <div className="bg-[#FFF1F2] px-5 py-3 text-xs font-medium text-[#E1000F]">
+          {error}
+        </div>
+      )}
+      {message && (
+        <div className="bg-white px-5 py-3 text-xs font-medium text-[#000091]">
+          {message}
+        </div>
+      )}
+
+      {/* Formulaires Jeux + Évènements */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <form
+          onSubmit={handleCreateGame}
+          className="glass-panel-strong space-y-4 p-6"
+        >
+          <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
+            Ajouter un jeu
+          </h2>
+          <input
+            type="text"
+            required
+            value={titre}
+            onChange={(e) => setTitre(e.target.value)}
+            placeholder="Titre du jeu (ex. Counter-Strike 2)"
+            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+          />
+          <input
+            type="url"
+            required
+            value={urlImage}
+            onChange={(e) => setUrlImage(e.target.value)}
+            placeholder="URL de l'image"
+            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091]"
+          >
+            Créer le jeu
+          </button>
+        </form>
+
+        <div className="glass-panel-strong space-y-4 p-6">
+          <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
+            Catalogue des évènements
+          </h2>
+          <form onSubmit={handleCreateEvent} className="flex gap-2">
+            <input
+              type="text"
+              required
+              value={libelle}
+              onChange={(e) => setLibelle(e.target.value)}
+              placeholder="Nouvel évènement (ex. Pentakill)"
+              className="flex-1 bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091]"
+            >
+              Ajouter
+            </button>
+          </form>
+
+          <div className="flex flex-wrap gap-2 pt-2">
+            {evenements.map((ev) => (
+              <div
+                key={ev.id}
+                className="flex items-center gap-2 bg-[#F3F4F7] px-3 py-2 text-xs text-[#11141A]"
+              >
+                <span>{ev.libelle}</span>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteEvent(ev.id)}
+                  className="text-[#E1000F] hover:opacity-75"
+                  aria-label="Supprimer l'évènement"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Liste des jeux et configuration des barèmes */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {jeux.map((jeu) => {
+          const input = baremeInputs[jeu.id] ?? {
+            evenementId: evenements[0]?.id ?? "",
+            points: 3,
+          };
+
+          return (
+            <article
+              key={jeu.id}
+              className="glass-panel-strong flex flex-col justify-between space-y-5 p-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  {jeu.urlImage && (
+                    <img
+                      src={jeu.urlImage}
+                      alt={jeu.titre}
+                      className="h-14 w-20 bg-[#ECEEF3] object-cover"
+                    />
+                  )}
+                  <h3 className="text-lg font-semibold text-[#11141A]">
+                    {jeu.titre}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteGame(jeu.id)}
+                  className="bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                  aria-label="Supprimer le jeu"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-[10px] font-semibold tracking-widest uppercase text-[#5A6270]">
+                  Barème configuré
+                </p>
+                {jeu.baremes.map((b) => (
+                  <div
+                    key={b.evenementId}
+                    className="flex items-center justify-between bg-[#F3F4F7] px-3.5 py-2 text-xs"
+                  >
+                    <span>{b.libelle}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="font-semibold text-[#000091]">
+                        {b.points} pts
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleDeleteBareme(jeu.id, b.evenementId)
+                        }
+                        className="text-[#E1000F]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {evenements.length > 0 && (
+                <div className="flex flex-wrap gap-2 bg-[#F6F7FA] p-3">
+                  <select
+                    value={input.evenementId}
+                    onChange={(e) =>
+                      setBaremeInputs((prev) => ({
+                        ...prev,
+                        [jeu.id]: { ...input, evenementId: e.target.value },
+                      }))
+                    }
+                    className="flex-1 bg-white px-3 py-2 text-xs text-[#11141A] focus:outline-none"
+                  >
+                    {evenements.map((ev) => (
+                      <option key={ev.id} value={ev.id}>
+                        {ev.libelle}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    value={input.points}
+                    onChange={(e) =>
+                      setBaremeInputs((prev) => ({
+                        ...prev,
+                        [jeu.id]: {
+                          ...input,
+                          points: Number(e.target.value),
+                        },
+                      }))
+                    }
+                    className="w-20 bg-white px-3 py-2 text-xs text-[#11141A] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleUpsertBareme(jeu.id)}
+                    className="bg-[#11141A] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#000091]"
+                  >
+                    Appliquer
+                  </button>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

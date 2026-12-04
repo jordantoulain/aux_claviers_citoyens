@@ -1,0 +1,127 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { useAuth } from "@/features/auth/AuthContext";
+import { utilisateurApi } from "@/features/utilisateur/utilisateurApi";
+
+export default function ProfilPage() {
+  const { user, refreshUser } = useAuth();
+  const [email, setEmail] = useState(user?.email ?? "");
+  const [nom, setNom] = useState(user?.nom ?? "");
+  const [nouveauMotDePasse, setNouveauMotDePasse] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!user) return null;
+
+  const handleUpdateDetails = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    try {
+      await utilisateurApi.updateDetails(user.id, { email, nom });
+      await refreshUser();
+      setMessage("Informations personnelles mises à jour.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Mise à jour échouée.");
+    }
+  };
+
+  const handleUpdatePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    try {
+      const res = await utilisateurApi.updatePassword(user.id, {
+        nouveauMotDePasse,
+      });
+      setNouveauMotDePasse("");
+      setMessage(res.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Changement échoué.");
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="glass-panel-strong p-8">
+        <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
+          Compte administrateur
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold text-[#11141A]">
+          Mon profil
+        </h1>
+        <p className="mt-1 text-xs text-[#5A6270]">ID : {user.id}</p>
+      </div>
+
+      {error && (
+        <div className="bg-[#FFF1F2] px-5 py-3 text-xs font-medium text-[#E1000F]">
+          {error}
+        </div>
+      )}
+      {message && (
+        <div className="bg-white px-5 py-3 text-xs font-medium text-[#000091]">
+          {message}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <form
+          onSubmit={handleUpdateDetails}
+          className="glass-panel-strong space-y-4 p-6"
+        >
+          <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
+            Informations personnelles
+          </h2>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="E-mail"
+            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+          />
+          <input
+            type="text"
+            maxLength={120}
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+            placeholder="Nom d'affichage"
+            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091]"
+          >
+            Enregistrer
+          </button>
+        </form>
+
+        <form
+          onSubmit={handleUpdatePassword}
+          className="glass-panel-strong space-y-4 p-6"
+        >
+          <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
+            Sécurité — Mot de passe
+          </h2>
+          <input
+            type="password"
+            required
+            minLength={8}
+            maxLength={48}
+            value={nouveauMotDePasse}
+            onChange={(e) => setNouveauMotDePasse(e.target.value)}
+            placeholder="Nouveau mot de passe (8 à 48 caractères)"
+            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091]"
+          >
+            Modifier le mot de passe
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
