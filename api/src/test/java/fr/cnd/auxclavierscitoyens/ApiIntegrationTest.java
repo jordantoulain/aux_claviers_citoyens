@@ -8,6 +8,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -24,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
 class ApiIntegrationTest {
 
     @Autowired
@@ -92,7 +94,7 @@ class ApiIntegrationTest {
         mockMvc.perform(patch("/api/utilisateurs/{userId}/password", userId)
                         .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nouveauMotDePasse\":\"NewSecret2026!\"}"))
+                        .content("{\"motDePasseActuel\":\"SecretPass2026!\",\"nouveauMotDePasse\":\"NewSecret2026!\"}"))
                 .andExpect(status().isOk());
 
         // 3. Logout & re-login with new password

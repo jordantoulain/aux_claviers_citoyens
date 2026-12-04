@@ -85,6 +85,19 @@ public class GlobalExceptionHandler {
      * @param request requête HTTP
      * @return réponse 400 avec détails par champ
      */
+    /**
+     * Gère le dépassement du nombre de tentatives autorisées.
+     *
+     * @param ex      exception levée
+     * @param request requête courante
+     * @return réponse 429
+     */
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ApiErrorResponse> handleTooManyRequests(
+            TooManyRequestsException ex, HttpServletRequest request) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request, List.of());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(
             MethodArgumentNotValidException ex, HttpServletRequest request) {

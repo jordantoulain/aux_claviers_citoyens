@@ -7,8 +7,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-app}
+    # Exposé uniquement sur la machine hôte (l'API y accède via le réseau Docker interne)
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -24,9 +25,11 @@ services:
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
-      PGADMIN_CONFIG_SERVER_MODE: "False"
+      # Server mode : connexion obligatoire avec PGADMIN_EMAIL / PGADMIN_PASSWORD
+      PGADMIN_CONFIG_SERVER_MODE: "True"
+    # Outil d'administration : accessible uniquement depuis la machine hôte
     ports:
-      - "5050:80"
+      - "127.0.0.1:5050:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
     depends_on:
@@ -47,6 +50,9 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001}
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-ACC_SESSION}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-true}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_LOCK_DURATION: ${LOGIN_LOCK_DURATION:-15m}
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:

@@ -10,5 +10,6 @@ export interface UpdateUtilisateurInput {
 }
 
 export interface UpdatePasswordInput {
+  motDePasseActuel: string;
   nouveauMotDePasse: string;
 }

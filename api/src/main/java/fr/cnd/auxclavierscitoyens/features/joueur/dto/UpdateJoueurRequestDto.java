@@ -1,5 +1,6 @@
 package fr.cnd.auxclavierscitoyens.features.joueur.dto;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -13,6 +14,7 @@ public record UpdateJoueurRequestDto(
         String tagname,
 
         @Size(max = 500, message = "L'URL de l'avatar ne doit pas dépasser 500 caractères.")
+        @Pattern(regexp = "^$|^https://\\S+$", message = "L'URL doit commencer par https:// et ne pas contenir d'espace.")
         String urlAvatar
 ) {
 }

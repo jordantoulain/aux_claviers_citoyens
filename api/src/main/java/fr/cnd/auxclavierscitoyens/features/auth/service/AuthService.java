@@ -12,9 +12,12 @@ import fr.cnd.auxclavierscitoyens.features.utilisateur.service.UtilisateurServic
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,6 +36,7 @@ public class AuthService {
     private final UtilisateurService utilisateurService;
     private final PasswordEncoder passwordEncoder;
     private final SecurityContextRepository securityContextRepository;
+    private final LoginAttemptService loginAttemptService;
 
     /**
      * Initialise le service d'authentification.
@@ -42,18 +46,21 @@ public class AuthService {
      * @param utilisateurService        service utilisateur
      * @param passwordEncoder           encodeur BCrypt
      * @param securityContextRepository persistance du contexte de sécurité en session
+     * @param loginAttemptService       limitation des tentatives de connexion
      */
     public AuthService(
             AuthenticationManager authenticationManager,
             UtilisateurRepository utilisateurRepository,
             UtilisateurService utilisateurService,
             PasswordEncoder passwordEncoder,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository,
+            LoginAttemptService loginAttemptService) {
         this.authenticationManager = authenticationManager;
         this.utilisateurRepository = utilisateurRepository;
         this.utilisateurService = utilisateurService;
         this.passwordEncoder = passwordEncoder;
         this.securityContextRepository = securityContextRepository;
+        this.loginAttemptService = loginAttemptService;
     }
 
     /**
@@ -68,26 +75,50 @@ public class AuthService {
             LoginRequestDto request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email().trim().toLowerCase(), request.motDePasse()));
+        String email = request.email().trim().toLowerCase();
+        loginAttemptService.checkNotBlocked(email);
+        Authentication auth;
+        try {
+            auth = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, request.motDePasse()));
+        } catch (AuthenticationException ex) {
+            loginAttemptService.recordFailure(email);
+            throw ex;
+        }
+        loginAttemptService.recordSuccess(email);
         saveSession(auth, httpRequest, httpResponse);
         UserPrincipal principal = (UserPrincipal) auth.getPrincipal();
         return new AuthUserResponseDto(principal.getId(), principal.getEmail(), principal.getNom());
     }
 
     /**
-     * Enregistre un nouveau compte et ouvre sa session authentifiée.
+     * Crée un compte administrateur.
+     * <p>
+     * La création est réservée aux administrateurs déjà connectés. Seule exception : lorsque
+     * aucun compte n'existe encore (premier démarrage), l'inscription anonyme est autorisée afin
+     * de créer le compte initial, qui est alors connecté immédiatement. Un administrateur connecté
+     * qui crée un compte conserve sa propre session.
      *
      * @param request      données d'inscription
+     * @param currentAuth  authentification de l'appelant ({@code null} si anonyme)
      * @param httpRequest  requête HTTP
      * @param httpResponse réponse HTTP
      * @return profil public créé
+     * @throws AccessDeniedException si un appelant anonyme tente de créer un compte alors
+     *                               qu'un compte existe déjà
      */
     @Transactional
     public AuthUserResponseDto register(
             RegisterRequestDto request,
+            Authentication currentAuth,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
+        boolean callerAuthenticated = isAuthenticated(currentAuth);
+        if (!callerAuthenticated && utilisateurRepository.count() > 0) {
+            throw new AccessDeniedException(
+                    "La création de compte est réservée aux administrateurs connectés.");
+        }
+
         String email = request.email().trim().toLowerCase();
         if (utilisateurRepository.existsByEmailIgnoreCase(email)) {
             throw new DuplicateResourceException("Un compte utilise déjà cette adresse e-mail.");
@@ -96,10 +127,18 @@ public class AuthService {
         Utilisateur saved = utilisateurRepository.save(
                 new Utilisateur(email, passwordEncoder.encode(request.motDePasse()), nom));
 
-        UserPrincipal principal = new UserPrincipal(saved);
-        Authentication auth = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
-        saveSession(auth, httpRequest, httpResponse);
+        if (!callerAuthenticated) {
+            UserPrincipal principal = new UserPrincipal(saved);
+            Authentication auth = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
+            saveSession(auth, httpRequest, httpResponse);
+        }
         return new AuthUserResponseDto(saved.getId(), saved.getEmail(), saved.getNom());
+    }
+
+    private static boolean isAuthenticated(Authentication authentication) {
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
     /**
@@ -136,6 +175,10 @@ public class AuthService {
             Authentication authentication,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
+        // Protection contre la fixation de session : nouvel identifiant à chaque authentification.
+        if (httpRequest.getSession(false) != null) {
+            httpRequest.changeSessionId();
+        }
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
