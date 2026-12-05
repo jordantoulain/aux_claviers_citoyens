@@ -370,10 +370,10 @@ export default function AdminTournoiDetailPage() {
             className="bg-[#F3F4F7] px-4 py-3 text-sm focus:bg-white focus:outline-none"
           />
           <input
-            type="url"
+            type="text"
             value={teamImg}
             onChange={(e) => setTeamImg(e.target.value)}
-            placeholder="URL du logo (optionnelle)"
+            placeholder="URL du logo (vide = générée par seed)"
             className="bg-[#F3F4F7] px-4 py-3 text-sm focus:bg-white focus:outline-none"
           />
           <button
@@ -389,13 +389,22 @@ export default function AdminTournoiDetailPage() {
           {tournoi.equipes.map((team) => (
             <div key={team.id} className="bg-white p-5 space-y-4">
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-base font-semibold text-[#11141A]">
-                    {team.nom}
-                  </h3>
-                  <p className="text-xs font-medium text-[#000091]">
-                    {team.points} pts classement
-                  </p>
+                <div className="flex items-center gap-3">
+                  {team.urlImage && (
+                    <img
+                      src={team.urlImage}
+                      alt={team.nom}
+                      className="h-10 w-10 shrink-0 bg-[#F3F4F7] object-cover"
+                    />
+                  )}
+                  <div>
+                    <h3 className="text-base font-semibold text-[#11141A]">
+                      {team.nom}
+                    </h3>
+                    <p className="text-xs font-medium text-[#000091]">
+                      {team.points} pts classement
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"

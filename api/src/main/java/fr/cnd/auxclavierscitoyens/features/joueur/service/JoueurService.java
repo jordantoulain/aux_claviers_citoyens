@@ -3,6 +3,7 @@ package fr.cnd.auxclavierscitoyens.features.joueur.service;
 import fr.cnd.auxclavierscitoyens.common.DuplicateResourceException;
 import fr.cnd.auxclavierscitoyens.common.MessageResponseDto;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
+import fr.cnd.auxclavierscitoyens.features.avatar.service.AvatarService;
 import fr.cnd.auxclavierscitoyens.features.equipe.model.Equipe;
 import fr.cnd.auxclavierscitoyens.features.joueur.dto.CreateJoueurRequestDto;
 import fr.cnd.auxclavierscitoyens.features.joueur.dto.JoueurResponseDto;
@@ -22,14 +23,17 @@ import java.util.UUID;
 public class JoueurService {
 
     private final JoueurRepository joueurRepository;
+    private final AvatarService avatarService;
 
     /**
      * Initialise le service.
      *
      * @param joueurRepository dépôt JPA joueur
+     * @param avatarService    service interne de génération d'avatars SVG
      */
-    public JoueurService(JoueurRepository joueurRepository) {
+    public JoueurService(JoueurRepository joueurRepository, AvatarService avatarService) {
         this.joueurRepository = joueurRepository;
+        this.avatarService = avatarService;
     }
 
     /**
@@ -55,7 +59,7 @@ public class JoueurService {
             throw new DuplicateResourceException("Un joueur utilise déjà le tagname : " + tagname);
         }
         String urlAvatar = request.urlAvatar() == null || request.urlAvatar().isBlank()
-                ? null
+                ? avatarService.buildJoueurAvatarUrl(tagname)
                 : request.urlAvatar().trim();
         return toResponseDto(joueurRepository.save(new Joueur(tagname, urlAvatar)));
     }
@@ -81,6 +85,7 @@ public class JoueurService {
     @Transactional
     public JoueurResponseDto updatePlayer(UUID joueurId, UpdateJoueurRequestDto request) {
         Joueur joueur = findEntityById(joueurId);
+        boolean tagnameUpdated = false;
         if (request.tagname() != null && !request.tagname().isBlank()) {
             String tagname = request.tagname().trim();
             if (!tagname.equalsIgnoreCase(joueur.getTagname())
@@ -88,9 +93,15 @@ public class JoueurService {
                 throw new DuplicateResourceException("Un joueur utilise déjà le tagname : " + tagname);
             }
             joueur.setTagname(tagname);
+            tagnameUpdated = true;
         }
         if (request.urlAvatar() != null) {
-            joueur.setUrlAvatar(request.urlAvatar().isBlank() ? null : request.urlAvatar().trim());
+            joueur.setUrlAvatar(request.urlAvatar().isBlank()
+                    ? avatarService.buildJoueurAvatarUrl(joueur.getTagname())
+                    : request.urlAvatar().trim());
+        } else if (tagnameUpdated && (joueur.getUrlAvatar() == null
+                || joueur.getUrlAvatar().startsWith(AvatarService.JOUEUR_AVATAR_PREFIX))) {
+            joueur.setUrlAvatar(avatarService.buildJoueurAvatarUrl(joueur.getTagname()));
         }
         return toResponseDto(joueurRepository.save(joueur));
     }
