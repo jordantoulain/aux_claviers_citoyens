@@ -1,6 +1,7 @@
 package fr.cnd.auxclavierscitoyens;
 
 import fr.cnd.auxclavierscitoyens.common.BusinessRuleException;
+import fr.cnd.auxclavierscitoyens.features.avatar.service.AvatarService;
 import fr.cnd.auxclavierscitoyens.features.equipe.dto.CreateEquipeRequestDto;
 import fr.cnd.auxclavierscitoyens.features.equipe.repository.EquipeRepository;
 import fr.cnd.auxclavierscitoyens.features.equipe.service.EquipeService;
@@ -66,7 +67,7 @@ class TournoiBusinessRulesTest {
     @Test
     void createTournamentShouldRejectEndDateBeforeStartDate() {
         EquipeService equipeService = new EquipeService(
-                equipeRepository, tournoiRepository, joueurRepository, baremeRepository, joueurService);
+                equipeRepository, tournoiRepository, joueurRepository, baremeRepository, joueurService, new AvatarService());
         TournoiService tournoiService = new TournoiService(
                 tournoiRepository, jeuRepository, equipeRepository, roundRepository, jeuService, equipeService);
 
@@ -93,7 +94,7 @@ class TournoiBusinessRulesTest {
         when(equipeRepository.countByTournoiId(tournoiId)).thenReturn(2L);
 
         EquipeService equipeService = new EquipeService(
-                equipeRepository, tournoiRepository, joueurRepository, baremeRepository, joueurService);
+                equipeRepository, tournoiRepository, joueurRepository, baremeRepository, joueurService, new AvatarService());
 
         assertThatThrownBy(() -> equipeService.createTeam(tournoiId, new CreateEquipeRequestDto("Team 3", null)))
                 .isInstanceOf(BusinessRuleException.class)

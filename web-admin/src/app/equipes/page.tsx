@@ -194,10 +194,10 @@ export default function AdminEquipesPage() {
             className="bg-[#F3F4F7] px-4 py-3 text-sm focus:bg-white focus:outline-none"
           />
           <input
-            type="url"
+            type="text"
             value={urlImage}
             onChange={(e) => setUrlImage(e.target.value)}
-            placeholder="URL du logo (optionnelle)"
+            placeholder="URL du logo (vide = générée par seed)"
             className="bg-[#F3F4F7] px-4 py-3 text-sm focus:bg-white focus:outline-none"
           />
           <button
@@ -213,7 +213,14 @@ export default function AdminEquipesPage() {
         {equipes.map((eq) => (
           <div key={eq.id} className="glass-panel-strong space-y-4 p-6">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex flex-1 gap-2">
+              <div className="flex flex-1 items-center gap-2">
+                {eq.urlImage && (
+                  <img
+                    src={eq.urlImage}
+                    alt={eq.nom}
+                    className="h-9 w-9 shrink-0 bg-[#F3F4F7] object-cover"
+                  />
+                )}
                 <input
                   type="text"
                   value={editNames[eq.id] ?? eq.nom}

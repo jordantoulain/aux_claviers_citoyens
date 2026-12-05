@@ -15,7 +15,9 @@ public record UpdateEquipeRequestDto(
         String nom,
 
         @Size(max = 500, message = "L'URL de l'image ne doit pas dépasser 500 caractères.")
-        @Pattern(regexp = "^$|^https://\\S+$", message = "L'URL doit commencer par https:// et ne pas contenir d'espace.")
+        @Pattern(
+                regexp = "^$|^(/api/avatars/(joueur|equipe)\\?seed=\\S+|https://\\S+)$",
+                message = "L'URL doit commencer par https:// ou /api/avatars/ et ne pas contenir d'espace.")
         String urlImage,
 
         Integer points
