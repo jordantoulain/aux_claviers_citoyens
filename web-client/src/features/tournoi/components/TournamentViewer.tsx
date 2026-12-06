@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GitBranch, LayoutList, RefreshCw } from "lucide-react";
@@ -9,6 +9,11 @@ import { MatchDto } from "@/features/match/types";
 import { matchApi } from "@/features/match/matchApi";
 import { tournoiApi } from "@/features/tournoi/tournoiApi";
 import { TournoiDetailDto } from "@/features/tournoi/types";
+import {
+  AdaptiveThemePalette,
+  buildFallbackPaletteForTitle,
+  extractDominantPalette,
+} from "@/features/tournoi/utils/extractDominantColor";
 import { ClassicTournamentView } from "./ClassicTournamentView";
 import { BracketTreeView } from "./BracketTreeView";
 
@@ -17,6 +22,28 @@ interface TournamentViewerProps {
   initialClassement: EquipeDto[];
   initialMatches: MatchDto[];
   initialView?: "classic" | "tree";
+}
+
+function applyRootThemeVariables(palette: AdaptiveThemePalette) {
+  const root = document.documentElement.style;
+  root.setProperty("--theme-accent", palette.accent);
+  root.setProperty("--theme-accent-ink", palette.accentInk);
+  root.setProperty("--theme-accent-soft", palette.accentSoft);
+  root.setProperty("--theme-secondary", palette.secondary);
+  root.setProperty("--theme-orb-1", palette.orb1);
+  root.setProperty("--theme-orb-2", palette.orb2);
+  root.setProperty("--theme-orb-3", palette.secondary);
+}
+
+function resetRootThemeVariables() {
+  const root = document.documentElement.style;
+  root.removeProperty("--theme-accent");
+  root.removeProperty("--theme-accent-ink");
+  root.removeProperty("--theme-accent-soft");
+  root.removeProperty("--theme-secondary");
+  root.removeProperty("--theme-orb-1");
+  root.removeProperty("--theme-orb-2");
+  root.removeProperty("--theme-orb-3");
 }
 
 export function TournamentViewer({
@@ -31,6 +58,29 @@ export function TournamentViewer({
   const [classement, setClassement] = useState<EquipeDto[]>(initialClassement);
   const [matches, setMatches] = useState<MatchDto[]>(initialMatches);
   const [refreshing, setRefreshing] = useState(false);
+  const [palette, setPalette] = useState<AdaptiveThemePalette>(() =>
+    buildFallbackPaletteForTitle(initialTournoi.jeu.titre)
+  );
+
+  useEffect(() => {
+    let active = true;
+    const initial = buildFallbackPaletteForTitle(tournoi.jeu.titre);
+    setPalette(initial);
+    applyRootThemeVariables(initial);
+
+    extractDominantPalette(tournoi.jeu.urlImage, tournoi.jeu.titre).then(
+      (extracted) => {
+        if (!active) return;
+        setPalette(extracted);
+        applyRootThemeVariables(extracted);
+      }
+    );
+
+    return () => {
+      active = false;
+      resetRootThemeVariables();
+    };
+  }, [tournoi.jeu.urlImage, tournoi.jeu.titre]);
 
   const switchView = (nextView: "classic" | "tree") => {
     setView(nextView);
@@ -66,21 +116,53 @@ export function TournamentViewer({
         <span className="text-[#11141A]">{tournoi.nom}</span>
       </div>
 
-      {/* En-tête du tournoi + Switcher des deux vues */}
-      <section className="glass-panel-strong p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      {/* En-tête du tournoi avec thème adaptatif issu de la couverture du jeu */}
+      <section className="glass-panel-strong relative overflow-hidden">
+        {/* Liseré d'accent dynamique du tournoi */}
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full transition-colors duration-500"
+          style={{
+            background: `linear-gradient(90deg, transparent 0%, ${palette.accent} 100%)`,
+          }}
+        />
+
+        {/* Fond discret flouté de la couverture du jeu en pleine hauteur */}
+        {tournoi.jeu.urlImage && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-2/3 opacity-[0.22]"
+            style={{
+              backgroundImage: `url(${tournoi.jeu.urlImage})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              maskImage: "linear-gradient(to left, black 0%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to left, black 0%, transparent 100%)",
+            }}
+          />
+        )}
+
+        <div className="relative flex flex-col gap-6 p-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`px-3 py-1 text-[11px] font-semibold tracking-widest uppercase ${
+                className="px-3 py-1 text-[11px] font-semibold tracking-widest uppercase transition-colors duration-500"
+                style={
                   tournoi.statut
-                    ? "bg-[#000091] text-white"
-                    : "bg-[#E9ECF2] text-[#49505C]"
-                }`}
+                    ? {
+                        backgroundColor: palette.accent,
+                        color: palette.accentInk,
+                      }
+                    : {
+                        backgroundColor: "#E9ECF2",
+                        color: "#49505C",
+                      }
+                }
               >
                 {tournoi.statut ? "En cours" : "Inactif / Terminé"}
               </span>
-              <span className="bg-[#F2F4F8] px-3 py-1 text-[11px] font-medium tracking-wider uppercase text-[#11141A]">
+              <span className="bg-white/90 px-3 py-1 text-[11px] font-medium tracking-wider uppercase text-[#11141A]">
                 {tournoi.jeu.titre}
               </span>
             </div>
@@ -121,9 +203,17 @@ export function TournamentViewer({
               <button
                 type="button"
                 onClick={() => switchView("classic")}
+                style={
+                  view === "classic"
+                    ? {
+                        backgroundColor: palette.accent,
+                        color: palette.accentInk,
+                      }
+                    : undefined
+                }
                 className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase transition-colors ${
                   view === "classic"
-                    ? "bg-[#11141A] text-white"
+                    ? ""
                     : "bg-transparent text-[#49505C] hover:bg-white/70 hover:text-[#11141A]"
                 }`}
               >
@@ -133,9 +223,17 @@ export function TournamentViewer({
               <button
                 type="button"
                 onClick={() => switchView("tree")}
+                style={
+                  view === "tree"
+                    ? {
+                        backgroundColor: palette.accent,
+                        color: palette.accentInk,
+                      }
+                    : undefined
+                }
                 className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase transition-colors ${
                   view === "tree"
-                    ? "bg-[#11141A] text-white"
+                    ? ""
                     : "bg-transparent text-[#49505C] hover:bg-white/70 hover:text-[#11141A]"
                 }`}
               >
