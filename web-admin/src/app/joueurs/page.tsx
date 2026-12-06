@@ -104,10 +104,10 @@ export default function AdminJoueursPage() {
           className="bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
         />
         <input
-          type="url"
+          type="text"
           value={urlAvatar}
           onChange={(e) => setUrlAvatar(e.target.value)}
-          placeholder="URL de l'avatar (optionnelle)"
+          placeholder="URL avatar (vide = générée par seed)"
           className="bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
         />
         <button

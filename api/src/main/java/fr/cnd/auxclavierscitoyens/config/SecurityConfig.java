@@ -107,7 +107,8 @@ public class SecurityConfig {
                                 "/api/jeux/**",
                                 "/api/evenements/**",
                                 "/api/joueurs/**",
-                                "/api/rounds/**")
+                                "/api/rounds/**",
+                                "/api/avatars/**")
                         .permitAll()
                         .anyRequest().hasRole("ADMIN"));
 
