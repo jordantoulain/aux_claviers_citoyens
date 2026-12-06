@@ -13,6 +13,14 @@ export const matchApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  createMatchesInRound: (
+    roundId: string,
+    matches: Array<{ numero: number; equipeIds: string[] }>
+  ) =>
+    apiFetch<RoundDetailDto>(`/api/rounds/${roundId}/matches/batch`, {
+      method: "POST",
+      body: JSON.stringify(matches),
+    }),
   deleteMatchInRound: (roundId: string, matchId: string) =>
     apiFetch<RoundDetailDto>(`/api/rounds/${roundId}/matches/${matchId}`, {
       method: "DELETE",

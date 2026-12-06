@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { equipeApi } from "@/features/equipe/equipeApi";
 import { EquipeDto } from "@/features/equipe/types";
 import { joueurApi } from "@/features/joueur/joueurApi";
@@ -144,17 +145,16 @@ export default function AdminEquipesPage() {
           </p>
         </div>
 
-        <select
+        <CustomSelect
           value={selectedTournoiId}
-          onChange={(e) => void handleSelectTournoi(e.target.value)}
-          className="bg-[#F3F4F7] px-4 py-3 text-sm font-medium text-[#11141A] focus:bg-white focus:outline-none"
-        >
-          {tournois.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.nom} ({t.jeu.titre})
-            </option>
-          ))}
-        </select>
+          onChange={(val) => void handleSelectTournoi(val)}
+          variant="muted"
+          className="min-w-64"
+          options={tournois.map((t) => ({
+            value: t.id,
+            label: `${t.nom} (${t.jeu.titre})`,
+          }))}
+        />
       </div>
 
       {error && (
@@ -274,22 +274,22 @@ export default function AdminEquipesPage() {
 
             {joueurs.length > 0 && (
               <div className="flex gap-2">
-                <select
+                <CustomSelect
+                  size="sm"
+                  variant="white"
+                  className="flex-1"
                   value={playerPick[eq.id] ?? joueurs[0].id}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setPlayerPick((prev) => ({
                       ...prev,
-                      [eq.id]: e.target.value,
+                      [eq.id]: val,
                     }))
                   }
-                  className="flex-1 bg-white px-3 py-2 text-xs focus:outline-none"
-                >
-                  {joueurs.map((j) => (
-                    <option key={j.id} value={j.id}>
-                      {j.tagname}
-                    </option>
-                  ))}
-                </select>
+                  options={joueurs.map((j) => ({
+                    value: j.id,
+                    label: j.tagname,
+                  }))}
+                />
                 <button
                   type="button"
                   onClick={() => void handleAddPlayer(eq.id)}
