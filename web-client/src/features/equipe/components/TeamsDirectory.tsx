@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { CustomSelect } from "@/components/CustomSelect";
 import { EquipeDto } from "@/features/equipe/types";
 import { TournoiSummaryDto } from "@/features/tournoi/types";
 
@@ -32,18 +33,22 @@ export function TeamsDirectory({ items }: { items: TeamWithTournament[] }) {
         <span className="text-xs font-semibold uppercase tracking-wider text-[#5A6270]">
           Filtrer par tournoi
         </span>
-        <select
+        <CustomSelect
           value={selectedTournoiId}
-          onChange={(e) => setSelectedTournoiId(e.target.value)}
-          className="bg-[#F3F4F7] px-4 py-2.5 text-sm text-[#11141A] focus:bg-white focus:outline-none"
-        >
-          <option value="ALL">Tous les tournois ({items.length} équipes)</option>
-          {tournaments.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.nom} — {t.jeu.titre}
-            </option>
-          ))}
-        </select>
+          onChange={setSelectedTournoiId}
+          variant="muted"
+          className="min-w-64"
+          options={[
+            {
+              value: "ALL",
+              label: `Tous les tournois (${items.length} équipes)`,
+            },
+            ...tournaments.map((t) => ({
+              value: t.id,
+              label: `${t.nom} — ${t.jeu.titre}`,
+            })),
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

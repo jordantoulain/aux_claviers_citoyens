@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { jeuApi } from "@/features/jeu/jeuApi";
 import { EvenementDto, JeuDto } from "@/features/jeu/types";
 
@@ -271,23 +272,23 @@ export default function AdminJeuxPage() {
               </div>
 
               {evenements.length > 0 && (
-                <div className="flex flex-wrap gap-2 bg-[#F6F7FA] p-3">
-                  <select
+                <div className="flex flex-wrap items-center gap-2 bg-[#F6F7FA] p-3">
+                  <CustomSelect
+                    size="sm"
+                    variant="white"
+                    className="min-w-44 flex-1"
                     value={input.evenementId}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       setBaremeInputs((prev) => ({
                         ...prev,
-                        [jeu.id]: { ...input, evenementId: e.target.value },
+                        [jeu.id]: { ...input, evenementId: val },
                       }))
                     }
-                    className="flex-1 bg-white px-3 py-2 text-xs text-[#11141A] focus:outline-none"
-                  >
-                    {evenements.map((ev) => (
-                      <option key={ev.id} value={ev.id}>
-                        {ev.libelle}
-                      </option>
-                    ))}
-                  </select>
+                    options={evenements.map((ev) => ({
+                      value: ev.id,
+                      label: ev.libelle,
+                    }))}
+                  />
                   <input
                     type="number"
                     value={input.points}
