@@ -7,6 +7,13 @@
   --surface-muted: rgba(241, 243, 247, 0.78);
   --ink-primary: #11141a;
   --ink-secondary: #5a6270;
+  --theme-accent: #000091;
+  --theme-accent-ink: #ffffff;
+  --theme-accent-soft: rgba(0, 0, 145, 0.1);
+  --theme-secondary: #e1000f;
+  --theme-orb-1: #0038b8;
+  --theme-orb-2: #e1000f;
+  --theme-orb-3: #38bdf8;
 }
 
 html,

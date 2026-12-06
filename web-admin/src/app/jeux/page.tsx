@@ -218,31 +218,48 @@ export default function AdminJeuxPage() {
           return (
             <article
               key={jeu.id}
-              className="glass-panel-strong flex flex-col justify-between space-y-5 p-6"
+              className="glass-panel-strong flex flex-col overflow-hidden"
             >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  {jeu.urlImage && (
-                    <img
-                      src={jeu.urlImage}
-                      alt={jeu.titre}
-                      className="h-14 w-20 bg-[#ECEEF3] object-cover"
-                    />
-                  )}
-                  <h3 className="text-lg font-semibold text-[#11141A]">
+              {jeu.urlImage ? (
+                <div className="relative h-36 w-full overflow-hidden bg-[#11141A]">
+                  <img
+                    src={jeu.urlImage}
+                    alt={jeu.titre}
+                    className="h-full w-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#11141A]/80 via-[#11141A]/20 to-transparent"
+                  />
+                  <h3 className="absolute bottom-3.5 left-5 right-14 truncate text-lg font-semibold text-white">
                     {jeu.titre}
                   </h3>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteGame(jeu.id)}
+                    className="absolute right-3 top-3 bg-white/90 p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                    aria-label="Supprimer le jeu"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteGame(jeu.id)}
-                  className="bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
-                  aria-label="Supprimer le jeu"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
+              ) : (
+                <div className="flex items-center justify-between bg-[#11141A] px-6 py-4">
+                  <h3 className="text-lg font-semibold text-white">
+                    {jeu.titre}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteGame(jeu.id)}
+                    className="bg-white/90 p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                    aria-label="Supprimer le jeu"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
 
+              <div className="flex flex-1 flex-col justify-between space-y-5 p-6">
               <div className="space-y-2">
                 <p className="text-[10px] font-semibold tracking-widest uppercase text-[#5A6270]">
                   Barème configuré
@@ -312,6 +329,7 @@ export default function AdminJeuxPage() {
                   </button>
                 </div>
               )}
+              </div>
             </article>
           );
         })}
