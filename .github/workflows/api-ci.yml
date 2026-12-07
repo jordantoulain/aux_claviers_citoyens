@@ -42,14 +42,14 @@ jobs:
 
       - name: Upload Surefire test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: api-test-reports
           path: api/target/surefire-reports
           if-no-files-found: ignore
 
       - name: Upload Javadoc artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: api-javadoc
           path: api/target/reports/apidocs
