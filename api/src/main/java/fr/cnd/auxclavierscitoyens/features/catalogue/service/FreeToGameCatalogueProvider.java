@@ -148,7 +148,7 @@ public class FreeToGameCatalogueProvider implements CatalogueProvider {
 
     /** Minuscules, sans accents ni ponctuation, espaces simples. */
     static String normaliser(String texte) {
-        String sansAccents = Normalizer.normalize(texte, Normalizer.Form.NFD).replaceAll("\p{M}", "");
+        String sansAccents = Normalizer.normalize(texte, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
         return sansAccents.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
