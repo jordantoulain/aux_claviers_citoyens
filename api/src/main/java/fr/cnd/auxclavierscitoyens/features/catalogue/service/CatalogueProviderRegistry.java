@@ -55,8 +55,8 @@ public class CatalogueProviderRegistry {
     public CatalogueProvider require(SourceCatalogue source) {
         if (!isAvailable(source)) {
             throw new BusinessRuleException("La source « " + source.getLibelle()
-                    + " » n'est pas configurée sur le serveur (clé API manquante). "
-                    + "Choisissez une autre source dans votre profil.");
+                    + " » n'est pas configurée (clé API manquante). "
+                    + "Renseignez sa clé dans « Mon profil » ou choisissez une autre source.");
         }
         return providers.get(source);
     }

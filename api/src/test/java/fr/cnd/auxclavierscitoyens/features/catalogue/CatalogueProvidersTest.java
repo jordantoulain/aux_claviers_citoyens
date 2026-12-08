@@ -5,6 +5,7 @@ import fr.cnd.auxclavierscitoyens.common.ExternalServiceException;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueDetailDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueResultatDto;
+import fr.cnd.auxclavierscitoyens.features.catalogue.model.CleCatalogue;
 import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
 import fr.cnd.auxclavierscitoyens.features.catalogue.service.FreeToGameCatalogueProvider;
 import fr.cnd.auxclavierscitoyens.features.catalogue.service.IgdbCatalogueProvider;
@@ -112,9 +113,9 @@ class CatalogueProvidersTest {
 
     @Test
     void rawgRequiresKeyAndMapsAdditionalBackgroundAsBanner() {
-        assertThat(new RawgCatalogueProvider(restClient, "https://rawg.test", "").isConfigured()).isFalse();
+        assertThat(new RawgCatalogueProvider(restClient, "https://rawg.test", cle -> "").isConfigured()).isFalse();
 
-        RawgCatalogueProvider rawg = new RawgCatalogueProvider(restClient, "https://rawg.test", "secret");
+        RawgCatalogueProvider rawg = new RawgCatalogueProvider(restClient, "https://rawg.test", cle -> "secret");
         assertThat(rawg.isConfigured()).isTrue();
         server.expect(requestTo("https://rawg.test/games/3498?key=secret"))
                 .andRespond(withSuccess("""
@@ -132,7 +133,7 @@ class CatalogueProvidersTest {
 
     @Test
     void rawgSearchMapsResults() {
-        RawgCatalogueProvider rawg = new RawgCatalogueProvider(restClient, "https://rawg.test", "secret");
+        RawgCatalogueProvider rawg = new RawgCatalogueProvider(restClient, "https://rawg.test", cle -> "secret");
         server.expect(requestTo(startsWith("https://rawg.test/games?key=secret&search=zelda")))
                 .andRespond(withSuccess("""
                         {"results":[{"id":22511,"name":"The Legend of Zelda","background_image":"https://media.test/z.jpg"}]}""",
@@ -208,7 +209,8 @@ class CatalogueProvidersTest {
     @Test
     void igdbFetchesTokenOnceAndBuildsImageUrls() {
         IgdbCatalogueProvider igdb = new IgdbCatalogueProvider(restClient, "https://igdb.test/v4",
-                "https://auth.test/token", "client", "secret");
+                "https://auth.test/token",
+                cle -> cle == CleCatalogue.IGDB_CLIENT_ID ? "client" : "secret");
         server.expect(requestTo(startsWith("https://auth.test/token?client_id=client")))
                 .andExpect(method(HttpMethod.POST))
                 .andRespond(withSuccess("{\"access_token\":\"tok\",\"expires_in\":5000}", MediaType.APPLICATION_JSON));

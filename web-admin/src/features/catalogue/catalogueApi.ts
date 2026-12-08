@@ -1,7 +1,9 @@
 import { apiFetch } from "@/lib/api-client";
 import {
+  ClesApiCatalogueDto,
   JeuCatalogueDetailDto,
   JeuCatalogueResultatDto,
+  SourceCatalogue,
   SourceCatalogueDto,
 } from "./types";
 
@@ -15,4 +17,14 @@ export const catalogueApi = {
     apiFetch<JeuCatalogueDetailDto>(
       `/api/catalogue-jeux/details/${encodeURIComponent(idExterne)}`
     ),
+  cles: () => apiFetch<ClesApiCatalogueDto>("/api/catalogue-jeux/cles"),
+  enregistrerCles: (source: SourceCatalogue, valeurs: Record<string, string>) =>
+    apiFetch<ClesApiCatalogueDto>(`/api/catalogue-jeux/cles/${source}`, {
+      method: "PUT",
+      body: JSON.stringify({ valeurs }),
+    }),
+  supprimerCles: (source: SourceCatalogue) =>
+    apiFetch<ClesApiCatalogueDto>(`/api/catalogue-jeux/cles/${source}`, {
+      method: "DELETE",
+    }),
 };

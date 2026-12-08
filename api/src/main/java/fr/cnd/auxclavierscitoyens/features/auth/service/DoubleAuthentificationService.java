@@ -1,6 +1,7 @@
 package fr.cnd.auxclavierscitoyens.features.auth.service;
 
 import fr.cnd.auxclavierscitoyens.common.BusinessRuleException;
+import fr.cnd.auxclavierscitoyens.common.SecretCipher;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.TotpCodesSecoursResponseDto;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.TotpInitialisationResponseDto;
 import fr.cnd.auxclavierscitoyens.features.utilisateur.model.Utilisateur;
@@ -39,7 +40,7 @@ public class DoubleAuthentificationService {
     private final UtilisateurRepository utilisateurRepository;
     private final PasswordEncoder passwordEncoder;
     private final TotpService totpService;
-    private final TotpSecretCipher cipher;
+    private final SecretCipher cipher;
     private final String issuer;
     private final SecureRandom random = new SecureRandom();
 
@@ -58,7 +59,7 @@ public class DoubleAuthentificationService {
             UtilisateurRepository utilisateurRepository,
             PasswordEncoder passwordEncoder,
             TotpService totpService,
-            TotpSecretCipher cipher,
+            SecretCipher cipher,
             @Value("${app.security.totp.issuer:Aux claviers citoyens}") String issuer) {
         this.utilisateurService = utilisateurService;
         this.utilisateurRepository = utilisateurRepository;
@@ -79,7 +80,7 @@ public class DoubleAuthentificationService {
     public TotpInitialisationResponseDto initialiser(UUID userId, String motDePasse) {
         if (!cipher.isConfigured()) {
             throw new BusinessRuleException("La double authentification n'est pas configurée sur le serveur "
-                    + "(TOTP_ENCRYPTION_KEY manquante).");
+                    + "(APP_ENCRYPTION_KEY manquante).");
         }
         Utilisateur utilisateur = utilisateurService.findEntityById(userId);
         verifierMotDePasse(utilisateur, motDePasse);

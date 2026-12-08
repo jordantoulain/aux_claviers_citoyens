@@ -4,6 +4,7 @@ import tools.jackson.databind.JsonNode;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueDetailDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueResultatDto;
+import fr.cnd.auxclavierscitoyens.features.catalogue.model.CleCatalogue;
 import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,11 +33,12 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
     private final RestClient restClient;
     private final String baseUrl;
     private final String tokenUrl;
-    private final String clientId;
-    private final String clientSecret;
+    private final CatalogueCredentials credentials;
     private final Clock clock = Clock.systemUTC();
 
     private String accessToken;
+    /** Identifiants ayant servi à obtenir le jeton (renouvelé si les clés changent). */
+    private String tokenOwner;
     private Instant tokenExpiresAt = Instant.EPOCH;
 
     /**
@@ -45,20 +47,17 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
      * @param restClient   client HTTP des catalogues
      * @param baseUrl      URL de base de l'API IGDB
      * @param tokenUrl     URL d'émission des jetons Twitch
-     * @param clientId     identifiant d'application Twitch (vide si non configuré)
-     * @param clientSecret secret d'application Twitch (vide si non configuré)
+     * @param credentials  identifiants Twitch (administration ou variables d'environnement)
      */
     public IgdbCatalogueProvider(
             @Qualifier("catalogueRestClient") RestClient restClient,
             @Value("${app.catalogue.igdb.base-url:https://api.igdb.com/v4}") String baseUrl,
             @Value("${app.catalogue.igdb.token-url:https://id.twitch.tv/oauth2/token}") String tokenUrl,
-            @Value("${app.catalogue.igdb.client-id:}") String clientId,
-            @Value("${app.catalogue.igdb.client-secret:}") String clientSecret) {
+            CatalogueCredentials credentials) {
         this.restClient = restClient;
         this.baseUrl = CatalogueSupport.stripTrailingSlash(baseUrl);
         this.tokenUrl = tokenUrl;
-        this.clientId = clientId == null ? "" : clientId.trim();
-        this.clientSecret = clientSecret == null ? "" : clientSecret.trim();
+        this.credentials = credentials;
     }
 
     @Override
@@ -68,7 +67,7 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
 
     @Override
     public boolean isConfigured() {
-        return !clientId.isEmpty() && !clientSecret.isEmpty();
+        return !valeur(CleCatalogue.IGDB_CLIENT_ID).isEmpty() && !valeur(CleCatalogue.IGDB_CLIENT_SECRET).isEmpty();
     }
 
     @Override
@@ -111,7 +110,8 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
     }
 
     private JsonNode queryGames(String apicalypse) {
-        String token = token();
+        String clientId = valeur(CleCatalogue.IGDB_CLIENT_ID);
+        String token = token(clientId, valeur(CleCatalogue.IGDB_CLIENT_SECRET));
         return CatalogueSupport.call(source(), () -> restClient.post()
                 .uri(baseUrl + "/games")
                 .header("Client-ID", clientId)
@@ -122,8 +122,9 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
                 .body(JsonNode.class));
     }
 
-    private synchronized String token() {
-        if (accessToken != null && clock.instant().isBefore(tokenExpiresAt)) {
+    private synchronized String token(String clientId, String clientSecret) {
+        String owner = clientId + ":" + clientSecret;
+        if (accessToken != null && owner.equals(tokenOwner) && clock.instant().isBefore(tokenExpiresAt)) {
             return accessToken;
         }
         JsonNode body = CatalogueSupport.call(source(), () -> restClient.post()
@@ -132,10 +133,16 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
                 .retrieve()
                 .body(JsonNode.class));
         accessToken = body.path("access_token").asString("");
+        tokenOwner = owner;
         long expiresIn = body.path("expires_in").asLong(3600);
         // Marge de sécurité d'une minute avant l'expiration réelle
         tokenExpiresAt = clock.instant().plusSeconds(Math.max(0, expiresIn - 60));
         return accessToken;
+    }
+
+    private String valeur(CleCatalogue cle) {
+        String value = credentials.valeur(cle);
+        return value == null ? "" : value;
     }
 
     private static String imageUrl(String size, String imageId) {
