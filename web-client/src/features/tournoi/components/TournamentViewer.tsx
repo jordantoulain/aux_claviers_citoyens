@@ -62,13 +62,15 @@ export function TournamentViewer({
     buildFallbackPaletteForTitle(initialTournoi.jeu.titre)
   );
 
+  const bannerImage = tournoi.jeu.urlBanniere ?? tournoi.jeu.urlImage;
+
   useEffect(() => {
     let active = true;
     const initial = buildFallbackPaletteForTitle(tournoi.jeu.titre);
     setPalette(initial);
     applyRootThemeVariables(initial);
 
-    extractDominantPalette(tournoi.jeu.urlImage, tournoi.jeu.titre).then(
+    extractDominantPalette(bannerImage, tournoi.jeu.titre).then(
       (extracted) => {
         if (!active) return;
         setPalette(extracted);
@@ -80,7 +82,7 @@ export function TournamentViewer({
       active = false;
       resetRootThemeVariables();
     };
-  }, [tournoi.jeu.urlImage, tournoi.jeu.titre]);
+  }, [bannerImage, tournoi.jeu.titre]);
 
   const switchView = (nextView: "classic" | "tree") => {
     setView(nextView);
@@ -127,13 +129,13 @@ export function TournamentViewer({
           }}
         />
 
-        {/* Fond discret flouté de la couverture du jeu en pleine hauteur */}
-        {tournoi.jeu.urlImage && (
+        {/* Fond discret de la bannière du jeu en pleine hauteur */}
+        {bannerImage && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 right-0 w-2/3 opacity-[0.22]"
             style={{
-              backgroundImage: `url(${tournoi.jeu.urlImage})`,
+              backgroundImage: `url(${bannerImage})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
               maskImage: "linear-gradient(to left, black 0%, transparent 100%)",

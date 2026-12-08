@@ -1,14 +1,18 @@
 package fr.cnd.auxclavierscitoyens;
 
 import fr.cnd.auxclavierscitoyens.common.BusinessRuleException;
+import fr.cnd.auxclavierscitoyens.common.DuplicateResourceException;
 import fr.cnd.auxclavierscitoyens.features.avatar.service.AvatarService;
 import fr.cnd.auxclavierscitoyens.features.equipe.dto.CreateEquipeRequestDto;
+import fr.cnd.auxclavierscitoyens.features.equipe.dto.UpdateEquipeRequestDto;
+import fr.cnd.auxclavierscitoyens.features.equipe.model.Equipe;
 import fr.cnd.auxclavierscitoyens.features.equipe.repository.EquipeRepository;
 import fr.cnd.auxclavierscitoyens.features.equipe.service.EquipeService;
 import fr.cnd.auxclavierscitoyens.features.jeu.model.Jeu;
 import fr.cnd.auxclavierscitoyens.features.jeu.repository.BaremeRepository;
 import fr.cnd.auxclavierscitoyens.features.jeu.repository.JeuRepository;
 import fr.cnd.auxclavierscitoyens.features.jeu.service.JeuService;
+import fr.cnd.auxclavierscitoyens.features.joueur.model.Joueur;
 import fr.cnd.auxclavierscitoyens.features.joueur.repository.JoueurRepository;
 import fr.cnd.auxclavierscitoyens.features.joueur.service.JoueurService;
 import fr.cnd.auxclavierscitoyens.features.match.dto.CreateMatchRequestDto;
@@ -121,5 +125,99 @@ class TournoiBusinessRulesTest {
         assertThatThrownBy(() -> matchService.createMatchInRound(roundId, request))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("2 équipes distinctes");
+    }
+
+    @Test
+    void createTeamShouldRejectDuplicateNameInSameTournament() {
+        UUID tournoiId = UUID.randomUUID();
+        Tournoi tournoi = new Tournoi("Cup", true, null, null, 4, new Jeu("LoL", "img"));
+        tournoi.setId(tournoiId);
+
+        when(tournoiRepository.findById(tournoiId)).thenReturn(Optional.of(tournoi));
+        when(equipeRepository.countByTournoiId(tournoiId)).thenReturn(1L);
+        when(equipeRepository.existsByTournoiIdAndNomIgnoreCase(tournoiId, "Alpha")).thenReturn(true);
+
+        EquipeService equipeService = new EquipeService(
+                equipeRepository, tournoiRepository, joueurRepository, baremeRepository, joueurService, new AvatarService());
+
+        assertThatThrownBy(() -> equipeService.createTeam(tournoiId, new CreateEquipeRequestDto(" Alpha ", null)))
+                .isInstanceOf(DuplicateResourceException.class)
+                .hasMessageContaining("Alpha");
+    }
+
+    @Test
+    void updateTeamShouldRejectDuplicateNameInSameTournament() {
+        UUID tournoiId = UUID.randomUUID();
+        UUID equipeId = UUID.randomUUID();
+        Tournoi tournoi = new Tournoi("Cup", true, null, null, 4, new Jeu("LoL", "img"));
+        tournoi.setId(tournoiId);
+        Equipe equipe = new Equipe("Bravo", null, tournoi);
+        equipe.setId(equipeId);
+
+        when(tournoiRepository.existsById(tournoiId)).thenReturn(true);
+        when(equipeRepository.findByIdAndTournoiId(equipeId, tournoiId)).thenReturn(Optional.of(equipe));
+        when(equipeRepository.existsByTournoiIdAndNomIgnoreCase(tournoiId, "Alpha")).thenReturn(true);
+
+        EquipeService equipeService = new EquipeService(
+                equipeRepository, tournoiRepository, joueurRepository, baremeRepository, joueurService, new AvatarService());
+
+        assertThatThrownBy(() -> equipeService.updateTeam(tournoiId, equipeId, new UpdateEquipeRequestDto("Alpha", null, null)))
+                .isInstanceOf(DuplicateResourceException.class)
+                .hasMessageContaining("Alpha");
+    }
+
+    @Test
+    void addPlayerToTeamShouldRejectPlayerAlreadyInAnotherTeamOfSameTournament() {
+        UUID tournoiId = UUID.randomUUID();
+        UUID equipe1Id = UUID.randomUUID();
+        UUID equipe2Id = UUID.randomUUID();
+        UUID joueurId = UUID.randomUUID();
+
+        Tournoi tournoi = new Tournoi("Cup", true, null, null, 4, new Jeu("LoL", "img"));
+        tournoi.setId(tournoiId);
+        Equipe equipe1 = new Equipe("Alpha", null, tournoi);
+        equipe1.setId(equipe1Id);
+        Equipe equipe2 = new Equipe("Bravo", null, tournoi);
+        equipe2.setId(equipe2Id);
+        Joueur joueur = new Joueur("Hawk01", null);
+        joueur.setId(joueurId);
+
+        when(tournoiRepository.existsById(tournoiId)).thenReturn(true);
+        when(equipeRepository.findByIdAndTournoiId(equipe2Id, tournoiId)).thenReturn(Optional.of(equipe2));
+        when(joueurRepository.findById(joueurId)).thenReturn(Optional.of(joueur));
+        when(equipeRepository.findByTournoiIdAndJoueursId(tournoiId, joueurId)).thenReturn(List.of(equipe1));
+
+        EquipeService equipeService = new EquipeService(
+                equipeRepository, tournoiRepository, joueurRepository, baremeRepository, joueurService, new AvatarService());
+
+        assertThatThrownBy(() -> equipeService.addPlayerToTeam(tournoiId, equipe2Id, joueurId))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Alpha");
+    }
+
+    @Test
+    void addPlayerToTeamShouldRejectPlayerAlreadyInSameTeam() {
+        UUID tournoiId = UUID.randomUUID();
+        UUID equipeId = UUID.randomUUID();
+        UUID joueurId = UUID.randomUUID();
+
+        Tournoi tournoi = new Tournoi("Cup", true, null, null, 4, new Jeu("LoL", "img"));
+        tournoi.setId(tournoiId);
+        Equipe equipe = new Equipe("Alpha", null, tournoi);
+        equipe.setId(equipeId);
+        Joueur joueur = new Joueur("Hawk01", null);
+        joueur.setId(joueurId);
+        equipe.ajouterJoueur(joueur);
+
+        when(tournoiRepository.existsById(tournoiId)).thenReturn(true);
+        when(equipeRepository.findByIdAndTournoiId(equipeId, tournoiId)).thenReturn(Optional.of(equipe));
+        when(joueurRepository.findById(joueurId)).thenReturn(Optional.of(joueur));
+
+        EquipeService equipeService = new EquipeService(
+                equipeRepository, tournoiRepository, joueurRepository, baremeRepository, joueurService, new AvatarService());
+
+        assertThatThrownBy(() -> equipeService.addPlayerToTeam(tournoiId, equipeId, joueurId))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("déjà à cette équipe");
     }
 }

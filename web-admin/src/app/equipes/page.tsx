@@ -55,14 +55,34 @@ export default function AdminEquipesPage() {
     await loadTeamsForTournoi(tournoiId);
   };
 
+  const assignedPlayerIds = new Set(
+    equipes.flatMap((eq) => eq.joueurs.map((j) => j.id))
+  );
+  const availablePlayers = joueurs.filter((j) => !assignedPlayerIds.has(j.id));
+
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedTournoiId) return;
+    const trimmedNom = nom.trim();
+    if (!trimmedNom) {
+      setError("Le nom de l'équipe est requis.");
+      setMessage(null);
+      return;
+    }
+    if (
+      equipes.some(
+        (eq) => eq.nom.trim().toLowerCase() === trimmedNom.toLowerCase()
+      )
+    ) {
+      setError(`Une équipe porte déjà le nom « ${trimmedNom} » dans ce tournoi.`);
+      setMessage(null);
+      return;
+    }
     setError(null);
     setMessage(null);
     try {
       await equipeApi.createTeam(selectedTournoiId, {
-        nom,
+        nom: trimmedNom,
         urlImage: urlImage.trim() || undefined,
       });
       setNom("");
@@ -76,11 +96,28 @@ export default function AdminEquipesPage() {
 
   const handleRename = async (equipeId: string) => {
     if (!selectedTournoiId) return;
+    const trimmedNom = (editNames[equipeId] ?? "").trim();
+    if (!trimmedNom) {
+      setError("Le nom de l'équipe ne peut pas être vide.");
+      setMessage(null);
+      return;
+    }
+    if (
+      equipes.some(
+        (eq) =>
+          eq.id !== equipeId &&
+          eq.nom.trim().toLowerCase() === trimmedNom.toLowerCase()
+      )
+    ) {
+      setError(`Une équipe porte déjà le nom « ${trimmedNom} » dans ce tournoi.`);
+      setMessage(null);
+      return;
+    }
     setError(null);
     setMessage(null);
     try {
       await equipeApi.updateTeam(selectedTournoiId, equipeId, {
-        nom: editNames[equipeId],
+        nom: trimmedNom,
       });
       setMessage("Équipe mise à jour.");
       await loadTeamsForTournoi(selectedTournoiId);
@@ -103,7 +140,10 @@ export default function AdminEquipesPage() {
   };
 
   const handleAddPlayer = async (equipeId: string) => {
-    const joueurId = playerPick[equipeId] ?? joueurs[0]?.id;
+    const picked = playerPick[equipeId];
+    const joueurId = availablePlayers.some((j) => j.id === picked)
+      ? picked
+      : availablePlayers[0]?.id;
     if (!selectedTournoiId || !joueurId) return;
     setError(null);
     try {
@@ -272,33 +312,43 @@ export default function AdminEquipesPage() {
               ))}
             </div>
 
-            {joueurs.length > 0 && (
-              <div className="flex gap-2">
-                <CustomSelect
-                  size="sm"
-                  variant="white"
-                  className="flex-1"
-                  value={playerPick[eq.id] ?? joueurs[0].id}
-                  onChange={(val) =>
-                    setPlayerPick((prev) => ({
-                      ...prev,
-                      [eq.id]: val,
-                    }))
-                  }
-                  options={joueurs.map((j) => ({
-                    value: j.id,
-                    label: j.tagname,
-                  }))}
-                />
-                <button
-                  type="button"
-                  onClick={() => void handleAddPlayer(eq.id)}
-                  className="bg-[#000091] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white"
-                >
-                  + Ajouter joueur
-                </button>
-              </div>
-            )}
+            {joueurs.length > 0 &&
+              (availablePlayers.length > 0 ? (
+                <div className="flex gap-2">
+                  <CustomSelect
+                    size="sm"
+                    variant="white"
+                    className="flex-1"
+                    value={
+                      availablePlayers.some((j) => j.id === playerPick[eq.id])
+                        ? playerPick[eq.id]
+                        : availablePlayers[0].id
+                    }
+                    onChange={(val) =>
+                      setPlayerPick((prev) => ({
+                        ...prev,
+                        [eq.id]: val,
+                      }))
+                    }
+                    options={availablePlayers.map((j) => ({
+                      value: j.id,
+                      label: j.tagname,
+                    }))}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleAddPlayer(eq.id)}
+                    className="bg-[#000091] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white"
+                  >
+                    + Ajouter joueur
+                  </button>
+                </div>
+              ) : (
+                <p className="text-xs text-[#5A6270]">
+                  Tous les joueurs disponibles sont déjà affectés à une équipe de
+                  ce tournoi.
+                </p>
+              ))}
           </div>
         ))}
       </div>
