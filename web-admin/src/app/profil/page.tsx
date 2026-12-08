@@ -2,6 +2,12 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useAuth } from "@/features/auth/AuthContext";
+import { DoubleAuthentificationCard } from "@/features/auth/DoubleAuthentificationCard";
+import { PasswordRules } from "@/features/auth/PasswordRules";
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from "@/features/auth/passwordPolicy";
 import { utilisateurApi } from "@/features/utilisateur/utilisateurApi";
 import { catalogueApi } from "@/features/catalogue/catalogueApi";
 import {
@@ -143,7 +149,7 @@ export default function ProfilPage() {
           <input
             type="password"
             required
-            maxLength={48}
+            maxLength={PASSWORD_MAX_LENGTH}
             autoComplete="current-password"
             value={motDePasseActuel}
             onChange={(e) => setMotDePasseActuel(e.target.value)}
@@ -153,14 +159,15 @@ export default function ProfilPage() {
           <input
             type="password"
             required
-            minLength={8}
-            maxLength={48}
+            minLength={PASSWORD_MIN_LENGTH}
+            maxLength={PASSWORD_MAX_LENGTH}
             autoComplete="new-password"
             value={nouveauMotDePasse}
             onChange={(e) => setNouveauMotDePasse(e.target.value)}
-            placeholder="Nouveau mot de passe (8 à 48 caractères)"
+            placeholder="Nouveau mot de passe"
             className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
           />
+          <PasswordRules password={nouveauMotDePasse} />
           <button
             type="submit"
             className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091]"
@@ -168,6 +175,8 @@ export default function ProfilPage() {
             Modifier le mot de passe
           </button>
         </form>
+
+        <DoubleAuthentificationCard />
 
         <form
           onSubmit={handleUpdateSource}

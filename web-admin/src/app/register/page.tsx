@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/features/auth/authApi";
 import { useAuth } from "@/features/auth/AuthContext";
+import { PasswordRules } from "@/features/auth/PasswordRules";
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from "@/features/auth/passwordPolicy";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -87,18 +92,20 @@ export default function RegisterPage() {
 
         <div className="space-y-1.5">
           <label className="block text-[11px] font-semibold tracking-wider uppercase text-[#5A6270]">
-            Mot de passe (8 à 48 caractères)
+            Mot de passe
           </label>
           <input
             type="password"
             required
-            minLength={8}
-            maxLength={48}
+            minLength={PASSWORD_MIN_LENGTH}
+            maxLength={PASSWORD_MAX_LENGTH}
+            autoComplete="new-password"
             value={motDePasse}
             onChange={(e) => setMotDePasse(e.target.value)}
-            placeholder="••••••••"
+            placeholder="12 caractères minimum"
             className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
           />
+          <PasswordRules password={motDePasse} />
         </div>
 
         <button
