@@ -132,6 +132,16 @@ class CatalogueJeuxIntegrationTest {
                 .andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/catalogue-jeux/details/{id}", "abc").session(adminSession))
                 .andExpect(status().isBadRequest());
+        // Source alternative : inconnue ou non configurée
+        mockMvc.perform(get("/api/catalogue-jeux/recherche").param("q", "valorant").param("source", "INCONNUE")
+                        .session(adminSession))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/catalogue-jeux/recherche").param("q", "valorant").param("source", "RAWG")
+                        .session(adminSession))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/catalogue-jeux/details/{id}", "570").param("source", "IGDB")
+                        .session(adminSession))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

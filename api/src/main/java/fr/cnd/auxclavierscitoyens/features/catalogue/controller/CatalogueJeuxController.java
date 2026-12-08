@@ -5,6 +5,7 @@ import fr.cnd.auxclavierscitoyens.features.auth.model.UserPrincipal;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueDetailDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueResultatDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.SourceCatalogueDto;
+import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
 import fr.cnd.auxclavierscitoyens.features.catalogue.service.CatalogueJeuxService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -55,10 +56,12 @@ public class CatalogueJeuxController {
     }
 
     /**
-     * Recherche des jeux par nom dans la source choisie par l'administrateur.
+     * Recherche des jeux par nom dans la source choisie par l'administrateur, ou dans une autre
+     * source disponible (ex. « Voir sur FreeToGame » depuis Steam).
      *
      * @param principal administrateur connecté
      * @param q         texte recherché (2 à 100 caractères)
+     * @param source    source à interroger (facultatif, celle du profil par défaut)
      * @return résultats (nom et vignette)
      */
     @Operation(summary = "Search games in the selected public database")
@@ -68,8 +71,9 @@ public class CatalogueJeuxController {
             @RequestParam
             @NotBlank(message = "Le texte recherché est obligatoire.")
             @Size(min = 2, max = 100, message = "La recherche doit contenir entre 2 et 100 caractères.")
-            String q) {
-        return catalogueJeuxService.rechercher(principal.getId(), q);
+            String q,
+            @RequestParam(required = false) SourceCatalogue source) {
+        return catalogueJeuxService.rechercher(principal.getId(), q, source);
     }
 
     /**
@@ -77,6 +81,7 @@ public class CatalogueJeuxController {
      *
      * @param principal administrateur connecté
      * @param idExterne identifiant numérique du jeu dans la source
+     * @param source    source du jeu (facultatif, celle du profil par défaut)
      * @return informations du jeu
      */
     @Operation(summary = "Get name, image and banner of a game from the selected public database")
@@ -85,7 +90,8 @@ public class CatalogueJeuxController {
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable
             @Pattern(regexp = "^[0-9]{1,12}$", message = "Identifiant de jeu externe invalide.")
-            String idExterne) {
-        return catalogueJeuxService.details(principal.getId(), idExterne);
+            String idExterne,
+            @RequestParam(required = false) SourceCatalogue source) {
+        return catalogueJeuxService.details(principal.getId(), idExterne, source);
     }
 }
