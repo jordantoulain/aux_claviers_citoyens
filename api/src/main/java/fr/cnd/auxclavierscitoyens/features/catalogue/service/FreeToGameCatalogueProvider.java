@@ -39,7 +39,7 @@ public class FreeToGameCatalogueProvider implements CatalogueProvider {
 
     private final RestClient restClient;
     private final String baseUrl;
-    private final Clock clock;
+    private final Clock clock = Clock.systemUTC();
 
     private List<Entree> cache;
     private Instant cacheExpiresAt = Instant.EPOCH;
@@ -53,13 +53,8 @@ public class FreeToGameCatalogueProvider implements CatalogueProvider {
     public FreeToGameCatalogueProvider(
             @Qualifier("catalogueRestClient") RestClient restClient,
             @Value("${app.catalogue.freetogame.base-url:https://www.freetogame.com/api}") String baseUrl) {
-        this(restClient, baseUrl, Clock.systemUTC());
-    }
-
-    FreeToGameCatalogueProvider(RestClient restClient, String baseUrl, Clock clock) {
         this.restClient = restClient;
         this.baseUrl = CatalogueSupport.stripTrailingSlash(baseUrl);
-        this.clock = clock;
     }
 
     @Override
