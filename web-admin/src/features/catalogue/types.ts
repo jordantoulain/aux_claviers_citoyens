@@ -1,4 +1,4 @@
-export type SourceCatalogue = "STEAM" | "RAWG" | "IGDB";
+export type SourceCatalogue = "STEAM" | "FREETOGAME" | "RAWG" | "IGDB";
 
 export interface SourceCatalogueDto {
   code: SourceCatalogue;

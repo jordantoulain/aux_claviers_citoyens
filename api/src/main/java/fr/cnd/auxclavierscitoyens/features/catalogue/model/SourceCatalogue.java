@@ -8,6 +8,9 @@ public enum SourceCatalogue {
     /** Boutique Steam : aucune clé requise. */
     STEAM("Steam", false),
 
+    /** FreeToGame : catalogue des jeux gratuits, aucune clé requise. */
+    FREETOGAME("FreeToGame", false),
+
     /** RAWG Video Games Database : clé API gratuite requise ({@code RAWG_API_KEY}). */
     RAWG("RAWG", true),
 
