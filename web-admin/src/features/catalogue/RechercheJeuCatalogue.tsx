@@ -2,17 +2,27 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Search } from "lucide-react";
+import { ArrowLeftRight, Loader2, Search } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { catalogueApi } from "./catalogueApi";
 import {
   JeuCatalogueDetailDto,
   JeuCatalogueResultatDto,
+  SourceCatalogue,
   SourceCatalogueDto,
 } from "./types";
 
 const DELAI_SAISIE_MS = 400;
 const LONGUEUR_MIN = 2;
+
+/**
+ * Steam et FreeToGame ont des catalogues complémentaires (Valorant ou League of Legends
+ * ne sont pas sur Steam) : chacune sert de source de repli à l'autre.
+ */
+const SOURCE_ALTERNATIVE: Partial<Record<SourceCatalogue, SourceCatalogue>> = {
+  STEAM: "FREETOGAME",
+  FREETOGAME: "STEAM",
+};
 
 interface Props {
   onSelect: (jeu: JeuCatalogueDetailDto) => void;
@@ -20,7 +30,9 @@ interface Props {
 
 /**
  * Barre de recherche interrogeant l'API publique de jeux vidéo choisie
- * dans le profil de l'administrateur (Steam, RAWG ou IGDB).
+ * dans le profil de l'administrateur (Steam, FreeToGame, RAWG ou IGDB).
+ * Avec Steam ou FreeToGame, l'autre source est proposée (bouton « Voir sur … ») et
+ * interrogée automatiquement si la première ne trouve aucun jeu.
  */
 export function RechercheJeuCatalogue({ onSelect }: Props) {
   const { user } = useAuth();
@@ -31,6 +43,10 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
   const [selectionEnCours, setSelectionEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [ouvert, setOuvert] = useState(false);
+  // Source des résultats affichés (celle du profil, ou la source alternative)
+  const [sourceResultats, setSourceResultats] = useState<SourceCatalogue | null>(null);
+  // Vrai si la source alternative a été interrogée faute de résultat dans celle du profil
+  const [repli, setRepli] = useState(false);
   // Ignore les réponses d'une recherche dépassée par une saisie plus récente.
   const requeteCourante = useRef(0);
 
@@ -40,6 +56,38 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
       .then(setSources)
       .catch(() => setSources([]));
   }, []);
+
+  const sourceProfil = user?.sourceCatalogue ?? null;
+  const estDisponible = (code: SourceCatalogue | undefined) =>
+    !!code && sources.some((s) => s.code === code && s.disponible);
+  const alternative =
+    sourceProfil && estDisponible(SOURCE_ALTERNATIVE[sourceProfil])
+      ? SOURCE_ALTERNATIVE[sourceProfil]!
+      : null;
+  const libelleDe = (code: SourceCatalogue | null) =>
+    sources.find((s) => s.code === code)?.libelle ?? code ?? "—";
+
+  /** Recherche dans une source précise (bouton « Voir sur … »). */
+  const rechercherSur = async (source: SourceCatalogue) => {
+    const terme = query.trim();
+    if (terme.length < LONGUEUR_MIN) return;
+    const id = ++requeteCourante.current;
+    setChargement(true);
+    setErreur(null);
+    try {
+      const res = await catalogueApi.rechercher(terme, source);
+      if (id !== requeteCourante.current) return;
+      setResultats(res);
+      setSourceResultats(source);
+      setRepli(false);
+      setOuvert(true);
+    } catch (err) {
+      if (id !== requeteCourante.current) return;
+      setErreur(err instanceof Error ? err.message : "Recherche impossible.");
+    } finally {
+      if (id === requeteCourante.current) setChargement(false);
+    }
+  };
 
   useEffect(() => {
     const terme = query.trim();
@@ -54,9 +102,24 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
       setChargement(true);
       setErreur(null);
       try {
-        const res = await catalogueApi.rechercher(terme);
+        let res = await catalogueApi.rechercher(terme);
+        let source = sourceProfil;
+        let viaRepli = false;
+        if (res.length === 0 && alternative) {
+          // Jeu absent de la source du profil : on affiche les résultats de l'autre
+          const resAlternative = await catalogueApi
+            .rechercher(terme, alternative)
+            .catch(() => [] as JeuCatalogueResultatDto[]);
+          if (resAlternative.length > 0) {
+            res = resAlternative;
+            source = alternative;
+            viaRepli = true;
+          }
+        }
         if (id !== requeteCourante.current) return;
         setResultats(res);
+        setSourceResultats(source);
+        setRepli(viaRepli);
         setOuvert(true);
       } catch (err) {
         if (id !== requeteCourante.current) return;
@@ -67,13 +130,18 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
       }
     }, DELAI_SAISIE_MS);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, sourceProfil, alternative]);
 
   const handleSelect = async (resultat: JeuCatalogueResultatDto) => {
     setSelectionEnCours(resultat.idExterne);
     setErreur(null);
     try {
-      const detail = await catalogueApi.details(resultat.idExterne);
+      const detail = await catalogueApi.details(
+        resultat.idExterne,
+        sourceResultats && sourceResultats !== sourceProfil
+          ? sourceResultats
+          : undefined
+      );
       onSelect(detail);
       setOuvert(false);
       setQuery("");
@@ -87,8 +155,14 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
     }
   };
 
-  const sourceActive = sources.find((s) => s.code === user?.sourceCatalogue);
-  const libelleSource = sourceActive?.libelle ?? user?.sourceCatalogue ?? "—";
+  const libelleSource = libelleDe(sourceProfil);
+  // Bouton de bascule entre Steam et FreeToGame
+  const autreSource =
+    alternative && sourceResultats
+      ? sourceResultats === sourceProfil
+        ? alternative
+        : sourceProfil
+      : null;
 
   return (
     <div className="space-y-2">
@@ -110,6 +184,12 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
 
         {ouvert && query.trim().length >= LONGUEUR_MIN && !chargement && (
           <ul className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto bg-white shadow-lg">
+            {repli && (
+              <li className="bg-[#F3F4F7] px-4 py-2 text-[11px] text-[#5A6270]">
+                Aucun résultat sur {libelleDe(sourceProfil)} : résultats de{" "}
+                <span className="font-semibold">{libelleDe(sourceResultats)}</span>.
+              </li>
+            )}
             {resultats.length === 0 ? (
               <li className="px-4 py-3 text-xs text-[#5A6270]">
                 Aucun jeu trouvé.
@@ -139,6 +219,19 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
                   </button>
                 </li>
               ))
+            )}
+            {autreSource && (
+              <li className="sticky bottom-0 border-t border-[#ECEEF3] bg-white">
+                <button
+                  type="button"
+                  disabled={selectionEnCours !== null}
+                  onClick={() => void rechercherSur(autreSource)}
+                  className="flex w-full items-center justify-center gap-2 px-3 py-2 text-xs font-semibold tracking-wider uppercase text-[#000091] hover:bg-[#F3F4F7] disabled:opacity-60"
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden />
+                  Voir sur {libelleDe(autreSource)}
+                </button>
+              </li>
             )}
           </ul>
         )}

@@ -38,25 +38,28 @@ public class CatalogueJeuxService {
     }
 
     /**
-     * Recherche des jeux par nom dans la source de l'utilisateur.
+     * Recherche des jeux par nom dans la source demandée, ou à défaut celle de l'utilisateur.
      *
      * @param userId identifiant de l'administrateur connecté
      * @param query  texte recherché
+     * @param source source à interroger ({@code null} : source du profil)
      * @return résultats (nom et vignette)
      */
-    public List<JeuCatalogueResultatDto> rechercher(UUID userId, String query) {
-        return registry.require(sourceOf(userId)).rechercher(query.trim());
+    public List<JeuCatalogueResultatDto> rechercher(UUID userId, String query, SourceCatalogue source) {
+        return registry.require(source != null ? source : sourceOf(userId)).rechercher(query.trim());
     }
 
     /**
-     * Récupère le nom, l'image et la bannière d'un jeu dans la source de l'utilisateur.
+     * Récupère le nom, l'image et la bannière d'un jeu dans la source demandée, ou à défaut
+     * celle de l'utilisateur.
      *
      * @param userId    identifiant de l'administrateur connecté
      * @param idExterne identifiant du jeu dans la source
+     * @param source    source du jeu ({@code null} : source du profil)
      * @return informations du jeu
      */
-    public JeuCatalogueDetailDto details(UUID userId, String idExterne) {
-        return registry.require(sourceOf(userId)).details(idExterne);
+    public JeuCatalogueDetailDto details(UUID userId, String idExterne, SourceCatalogue source) {
+        return registry.require(source != null ? source : sourceOf(userId)).details(idExterne);
     }
 
     private SourceCatalogue sourceOf(UUID userId) {

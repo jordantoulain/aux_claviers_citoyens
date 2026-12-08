@@ -9,13 +9,17 @@ import {
 
 export const catalogueApi = {
   sources: () => apiFetch<SourceCatalogueDto[]>("/api/catalogue-jeux/sources"),
-  rechercher: (q: string) =>
+  rechercher: (q: string, source?: SourceCatalogue) =>
     apiFetch<JeuCatalogueResultatDto[]>(
-      `/api/catalogue-jeux/recherche?q=${encodeURIComponent(q)}`
+      `/api/catalogue-jeux/recherche?q=${encodeURIComponent(q)}${
+        source ? `&source=${source}` : ""
+      }`
     ),
-  details: (idExterne: string) =>
+  details: (idExterne: string, source?: SourceCatalogue) =>
     apiFetch<JeuCatalogueDetailDto>(
-      `/api/catalogue-jeux/details/${encodeURIComponent(idExterne)}`
+      `/api/catalogue-jeux/details/${encodeURIComponent(idExterne)}${
+        source ? `?source=${source}` : ""
+      }`
     ),
   cles: () => apiFetch<ClesApiCatalogueDto>("/api/catalogue-jeux/cles"),
   enregistrerCles: (source: SourceCatalogue, valeurs: Record<string, string>) =>
