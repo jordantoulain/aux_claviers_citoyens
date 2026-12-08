@@ -56,8 +56,8 @@ export default function AdminTournoisPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="glass-panel-strong flex flex-wrap items-center justify-between gap-4 p-8">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="glass-panel-strong flex flex-wrap items-center justify-between gap-4 p-5 sm:p-8">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
             Administration
@@ -74,7 +74,7 @@ export default function AdminTournoisPage() {
         <button
           type="button"
           onClick={() => setShowWizard((v) => !v)}
-          className="flex items-center gap-2 bg-[#000091] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#11141A]"
+          className="flex w-full items-center justify-center gap-2 bg-[#000091] px-5 py-3 sm:w-auto text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#11141A]"
         >
           <Plus className="h-4 w-4" />
           {showWizard ? "Masquer l'assistant" : "Nouveau tournoi"}
@@ -106,8 +106,63 @@ export default function AdminTournoisPage() {
         />
       )}
 
-      {/* Liste des tournois */}
-      <div className="glass-panel-strong overflow-x-auto">
+      {/* Liste des tournois en cartes (mobile) */}
+      <div className="space-y-2 md:hidden">
+        {tournois.length === 0 ? (
+          <div className="glass-panel-strong px-5 py-10 text-center text-sm text-[#5A6270]">
+            Aucun tournoi pour le moment. Utilisez l&apos;assistant ci-dessus
+            pour lancer le premier.
+          </div>
+        ) : (
+          tournois.map((t) => (
+            <article key={t.id} className="glass-panel-strong space-y-3 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-semibold text-[#11141A]">
+                    {t.nom}
+                  </p>
+                  <p className="text-xs text-[#49505C]">
+                    {t.jeu.titre} · {t.nbEquipes} équipes
+                  </p>
+                  <p className="text-xs tabular-nums text-[#5A6270]">
+                    {t.dateDebut ?? "—"} → {t.dateFin ?? "—"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleToggleStatut(t)}
+                  className={`shrink-0 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest ${
+                    t.statut
+                      ? "bg-[#000091] text-white"
+                      : "bg-[#E9ECF2] text-[#49505C]"
+                  }`}
+                >
+                  {t.statut ? "Actif" : "Inactif"}
+                </button>
+              </div>
+              <div className="flex gap-2">
+                <Link
+                  href={`/tournois/${t.id}`}
+                  className="flex min-h-11 flex-1 items-center justify-center bg-[#11141A] px-3.5 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#000091]"
+                >
+                  Ouvrir la console
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void handleDelete(t.id)}
+                  className="flex items-center justify-center bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                  aria-label="Supprimer le tournoi"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Liste des tournois en tableau (tablette et ordinateur) */}
+      <div className="glass-panel-strong hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="bg-[#ECEEF3]/80 text-[11px] font-semibold tracking-wider uppercase text-[#5A6270]">
             <tr>
@@ -163,14 +218,14 @@ export default function AdminTournoisPage() {
                     <div className="flex justify-end gap-2">
                       <Link
                         href={`/tournois/${t.id}`}
-                        className="bg-[#11141A] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#000091]"
+                        className="inline-flex min-h-11 items-center bg-[#11141A] px-3.5 py-2 text-[11px] lg:min-h-0 font-semibold uppercase tracking-wider text-white hover:bg-[#000091]"
                       >
                         Ouvrir la console
                       </Link>
                       <button
                         type="button"
                         onClick={() => void handleDelete(t.id)}
-                        className="bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                        className="flex items-center justify-center bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
                         aria-label="Supprimer le tournoi"
                       >
                         <Trash2 className="h-4 w-4" />

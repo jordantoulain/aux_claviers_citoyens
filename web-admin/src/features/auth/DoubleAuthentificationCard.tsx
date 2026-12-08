@@ -98,8 +98,8 @@ export function DoubleAuthentificationCard() {
   };
 
   return (
-    <section className="glass-panel-strong space-y-4 p-6 md:col-span-2">
-      <div className="flex items-center justify-between gap-4">
+    <section className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6 md:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
           Double authentification (TOTP)
         </h2>
@@ -135,7 +135,7 @@ export function DoubleAuthentificationCard() {
               </li>
             ))}
           </ul>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => void navigator.clipboard?.writeText(codesSecours.join("\n"))}
@@ -174,7 +174,7 @@ export function DoubleAuthentificationCard() {
                 value={motDePasse}
                 onChange={(e) => setMotDePasse(e.target.value)}
                 placeholder="Confirmez votre mot de passe"
-                className={`${INPUT} flex-1`}
+                className={`${INPUT} min-w-0 flex-1`}
               />
               <button type="submit" disabled={envoi} className={BUTTON}>
                 Continuer
@@ -192,7 +192,7 @@ export function DoubleAuthentificationCard() {
                 alt="QR code à scanner avec l'application d'authentification"
                 className="h-48 w-48 shrink-0 bg-white p-2"
               />
-              <div className="flex-1 space-y-3">
+              <div className="min-w-0 flex-1 space-y-3">
                 <ol className="list-decimal space-y-1 pl-4 text-xs text-[#11141A]">
                   <li>Scannez le QR code avec votre application d&apos;authentification.</li>
                   <li>
@@ -216,7 +216,7 @@ export function DoubleAuthentificationCard() {
                   aria-label="Code de vérification"
                   className={`${INPUT} tracking-[0.3em]`}
                 />
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button type="submit" disabled={envoi} className={BUTTON}>
                     Activer
                   </button>
@@ -247,7 +247,7 @@ export function DoubleAuthentificationCard() {
               onChange={(e) => setCode(e.target.value)}
               placeholder="Code (6 chiffres) ou code de secours"
               aria-label="Code de vérification"
-              className={`${INPUT} flex-1`}
+              className={`${INPUT} min-w-0 flex-1`}
             />
             <input
               type="password"
@@ -256,7 +256,7 @@ export function DoubleAuthentificationCard() {
               value={motDePasse}
               onChange={(e) => setMotDePasse(e.target.value)}
               placeholder="Mot de passe (pour désactiver)"
-              className={`${INPUT} flex-1`}
+              className={`${INPUT} min-w-0 flex-1`}
             />
           </div>
           <div className="flex flex-wrap gap-2">

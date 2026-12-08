@@ -170,8 +170,8 @@ export default function AdminEquipesPage() {
   const selectedTournoi = tournois.find((t) => t.id === selectedTournoiId);
 
   return (
-    <div className="space-y-8">
-      <div className="glass-panel-strong flex flex-wrap items-end justify-between gap-4 p-8">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="glass-panel-strong flex flex-wrap items-end justify-between gap-4 p-5 sm:p-8">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
             Formations
@@ -189,7 +189,7 @@ export default function AdminEquipesPage() {
           value={selectedTournoiId}
           onChange={(val) => void handleSelectTournoi(val)}
           variant="muted"
-          className="min-w-64"
+          className="w-full sm:w-auto sm:min-w-64"
           options={tournois.map((t) => ({
             value: t.id,
             label: `${t.nom} (${t.jeu.titre})`,
@@ -211,16 +211,16 @@ export default function AdminEquipesPage() {
       {selectedTournoi && (
         <form
           onSubmit={handleCreate}
-          className="glass-panel-strong grid grid-cols-1 gap-4 p-6 md:grid-cols-3"
+          className="glass-panel-strong grid grid-cols-1 gap-3 p-5 sm:gap-4 sm:p-6 md:grid-cols-3"
         >
-          <div className="md:col-span-3 flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 md:col-span-3">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#5A6270]">
               Inscrire une équipe dans {selectedTournoi.nom} ({equipes.length}{" "}
               / {selectedTournoi.nbEquipes})
             </span>
             <Link
               href={`/tournois/${selectedTournoi.id}`}
-              className="text-xs font-semibold uppercase tracking-wider text-[#000091]"
+              className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-wider text-[#000091]"
             >
               Console complète du tournoi →
             </Link>
@@ -251,9 +251,9 @@ export default function AdminEquipesPage() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {equipes.map((eq) => (
-          <div key={eq.id} className="glass-panel-strong space-y-4 p-6">
+          <div key={eq.id} className="glass-panel-strong min-w-0 space-y-4 p-4 sm:p-6">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex flex-1 items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
                 {eq.urlImage && (
                   <img
                     src={eq.urlImage}
@@ -270,12 +270,13 @@ export default function AdminEquipesPage() {
                       [eq.id]: e.target.value,
                     }))
                   }
-                  className="flex-1 bg-white px-3 py-2 text-sm font-semibold text-[#11141A] focus:outline-none"
+                  aria-label="Nom de l'équipe"
+                  className="min-w-0 flex-1 bg-white px-3 py-2 text-sm font-semibold text-[#11141A] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => void handleRename(eq.id)}
-                  className="bg-[#11141A] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#000091]"
+                  className="shrink-0 bg-[#11141A] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#000091]"
                 >
                   Renommer
                 </button>
@@ -283,7 +284,7 @@ export default function AdminEquipesPage() {
               <button
                 type="button"
                 onClick={() => void handleRemoveTeam(eq.id)}
-                className="bg-white p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                className="flex shrink-0 items-center justify-center bg-white p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
                 aria-label="Retirer l'équipe"
               >
                 <Trash2 className="h-4 w-4" />
@@ -305,6 +306,7 @@ export default function AdminEquipesPage() {
                     type="button"
                     onClick={() => void handleRemovePlayer(eq.id, j.id)}
                     className="text-[#E1000F]"
+                    aria-label={`Retirer ${j.tagname} de l'équipe`}
                   >
                     ×
                   </button>
@@ -314,11 +316,11 @@ export default function AdminEquipesPage() {
 
             {joueurs.length > 0 &&
               (availablePlayers.length > 0 ? (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2 sm:flex-nowrap">
                   <CustomSelect
                     size="sm"
                     variant="white"
-                    className="flex-1"
+                    className="w-full min-w-0 sm:flex-1"
                     value={
                       availablePlayers.some((j) => j.id === playerPick[eq.id])
                         ? playerPick[eq.id]
@@ -338,7 +340,7 @@ export default function AdminEquipesPage() {
                   <button
                     type="button"
                     onClick={() => void handleAddPlayer(eq.id)}
-                    className="bg-[#000091] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white"
+                    className="w-full shrink-0 bg-[#000091] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white sm:w-auto"
                   >
                     + Ajouter joueur
                   </button>

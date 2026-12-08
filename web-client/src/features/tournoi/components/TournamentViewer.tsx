@@ -108,14 +108,14 @@ export function TournamentViewer({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Fil d'ariane épuré */}
-      <div className="flex items-center gap-2 text-xs font-medium tracking-wider uppercase text-[#5A6270]">
-        <Link href="/tournois" className="hover:text-[#11141A]">
+      <div className="flex min-w-0 items-center gap-2 text-xs font-medium tracking-wider uppercase text-[#5A6270]">
+        <Link href="/tournois" className="inline-flex min-h-11 shrink-0 items-center hover:text-[#11141A]">
           Tournois
         </Link>
         <span>/</span>
-        <span className="text-[#11141A]">{tournoi.nom}</span>
+        <span className="truncate text-[#11141A]">{tournoi.nom}</span>
       </div>
 
       {/* En-tête du tournoi avec thème adaptatif issu de la couverture du jeu */}
@@ -145,8 +145,8 @@ export function TournamentViewer({
           />
         )}
 
-        <div className="relative flex flex-col gap-6 p-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
+        <div className="relative flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="px-3 py-1 text-[11px] font-semibold tracking-widest uppercase transition-colors duration-500"
@@ -169,11 +169,11 @@ export function TournamentViewer({
               </span>
             </div>
 
-            <h1 className="text-3xl font-semibold tracking-tight text-[#11141A]">
+            <h1 className="break-words text-2xl font-semibold tracking-tight text-[#11141A] sm:text-3xl">
               {tournoi.nom}
             </h1>
 
-            <div className="flex flex-wrap gap-6 text-xs text-[#5A6270]">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#5A6270]">
               <span>
                 Capacité :{" "}
                 <strong className="font-semibold text-[#11141A]">
@@ -201,7 +201,7 @@ export function TournamentViewer({
 
           {/* Sélecteur Vue Classique / Vue en Arbre */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex bg-[#ECEEF3] p-1">
+            <div className="flex w-full bg-[#ECEEF3] p-1 sm:w-auto">
               <button
                 type="button"
                 onClick={() => switchView("classic")}
@@ -213,7 +213,7 @@ export function TournamentViewer({
                       }
                     : undefined
                 }
-                className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase transition-colors ${
+                className={`flex flex-1 items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold tracking-wider uppercase transition-colors sm:flex-none sm:px-4 ${
                   view === "classic"
                     ? ""
                     : "bg-transparent text-[#49505C] hover:bg-white/70 hover:text-[#11141A]"
@@ -233,7 +233,7 @@ export function TournamentViewer({
                       }
                     : undefined
                 }
-                className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase transition-colors ${
+                className={`flex flex-1 items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold tracking-wider uppercase transition-colors sm:flex-none sm:px-4 ${
                   view === "tree"
                     ? ""
                     : "bg-transparent text-[#49505C] hover:bg-white/70 hover:text-[#11141A]"

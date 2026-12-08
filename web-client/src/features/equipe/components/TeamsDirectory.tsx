@@ -37,7 +37,7 @@ export function TeamsDirectory({ items }: { items: TeamWithTournament[] }) {
           value={selectedTournoiId}
           onChange={setSelectedTournoiId}
           variant="muted"
-          className="min-w-64"
+          className="w-full sm:w-auto sm:min-w-64"
           options={[
             {
               value: "ALL",
@@ -60,13 +60,13 @@ export function TeamsDirectory({ items }: { items: TeamWithTournament[] }) {
           filtered.map(({ equipe, tournoi }) => (
             <article
               key={equipe.id}
-              className="glass-panel-strong flex flex-col justify-between space-y-5 p-6"
+              className="glass-panel-strong flex min-w-0 flex-col justify-between space-y-5 p-5 sm:p-6"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <Link
                     href={`/tournois/${tournoi.id}`}
-                    className="bg-[#F2F4F8] px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase text-[#11141A] hover:bg-[#000091] hover:text-white"
+                    className="inline-flex min-h-11 min-w-0 items-center bg-[#F2F4F8] px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase text-[#11141A] hover:bg-[#000091] hover:text-white"
                   >
                     {tournoi.nom}
                   </Link>
@@ -87,8 +87,8 @@ export function TeamsDirectory({ items }: { items: TeamWithTournament[] }) {
                       {equipe.nom.slice(0, 2).toUpperCase()}
                     </div>
                   )}
-                  <div>
-                    <h2 className="text-base font-semibold text-[#11141A]">
+                  <div className="min-w-0">
+                    <h2 className="break-words text-base font-semibold text-[#11141A]">
                       {equipe.nom}
                     </h2>
                     <p className="text-xs text-[#5A6270]">{tournoi.jeu.titre}</p>

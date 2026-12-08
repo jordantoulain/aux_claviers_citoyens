@@ -123,8 +123,8 @@ export default function AdminJeuxPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="glass-panel-strong p-8">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="glass-panel-strong p-5 sm:p-8">
         <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
           Disciplines &amp; Règles
         </p>
@@ -145,10 +145,10 @@ export default function AdminJeuxPage() {
       )}
 
       {/* Formulaires Jeux + Évènements */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         <form
           onSubmit={handleCreateGame}
-          className="glass-panel-strong space-y-4 p-6"
+          className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6"
         >
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
             Ajouter un jeu
@@ -183,14 +183,14 @@ export default function AdminJeuxPage() {
                 <img
                   src={urlImage}
                   alt="Aperçu de l'image"
-                  className="h-20 w-36 bg-[#ECEEF3] object-cover"
+                  className="h-20 w-28 shrink-0 bg-[#ECEEF3] object-cover sm:w-36"
                 />
               )}
               {urlBanniere && (
                 <img
                   src={urlBanniere}
                   alt="Aperçu de la bannière"
-                  className="h-20 flex-1 bg-[#ECEEF3] object-cover"
+                  className="h-20 min-w-0 flex-1 bg-[#ECEEF3] object-cover"
                 />
               )}
             </div>
@@ -203,7 +203,7 @@ export default function AdminJeuxPage() {
           </button>
         </form>
 
-        <div className="glass-panel-strong space-y-4 p-6">
+        <div className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6">
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
             Catalogue des évènements
           </h2>
@@ -214,7 +214,7 @@ export default function AdminJeuxPage() {
               value={libelle}
               onChange={(e) => setLibelle(e.target.value)}
               placeholder="Nouvel évènement (ex. Pentakill)"
-              className="flex-1 bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+              className="min-w-0 flex-1 bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
@@ -234,7 +234,7 @@ export default function AdminJeuxPage() {
                 <button
                   type="button"
                   onClick={() => void handleDeleteEvent(ev.id)}
-                  className="text-[#E1000F] hover:opacity-75"
+                  className="flex items-center justify-center text-[#E1000F] hover:opacity-75"
                   aria-label="Supprimer l'évènement"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -246,7 +246,7 @@ export default function AdminJeuxPage() {
       </div>
 
       {/* Liste des jeux et configuration des barèmes */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
         {jeux.map((jeu) => {
           const input = baremeInputs[jeu.id] ?? {
             evenementId: evenements[0]?.id ?? "",
@@ -256,7 +256,7 @@ export default function AdminJeuxPage() {
           return (
             <article
               key={jeu.id}
-              className="glass-panel-strong flex flex-col"
+              className="glass-panel-strong flex min-w-0 flex-col"
             >
               {jeu.urlImage ? (
                 <div className="relative h-36 w-full overflow-hidden bg-[#11141A]">
@@ -275,21 +275,21 @@ export default function AdminJeuxPage() {
                   <button
                     type="button"
                     onClick={() => void handleDeleteGame(jeu.id)}
-                    className="absolute right-3 top-3 bg-white/90 p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                    className="absolute right-3 top-3 flex items-center justify-center bg-white/90 p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
                     aria-label="Supprimer le jeu"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center justify-between bg-[#11141A] px-6 py-4">
-                  <h3 className="text-lg font-semibold text-white">
+                <div className="flex items-center justify-between gap-3 bg-[#11141A] px-5 py-4 sm:px-6">
+                  <h3 className="min-w-0 break-words text-lg font-semibold text-white">
                     {jeu.titre}
                   </h3>
                   <button
                     type="button"
                     onClick={() => void handleDeleteGame(jeu.id)}
-                    className="bg-white/90 p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                    className="flex shrink-0 items-center justify-center bg-white/90 p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
                     aria-label="Supprimer le jeu"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -297,7 +297,7 @@ export default function AdminJeuxPage() {
                 </div>
               )}
 
-              <div className="flex flex-1 flex-col justify-between space-y-5 p-6">
+              <div className="flex flex-1 flex-col justify-between space-y-5 p-5 sm:p-6">
               <div className="space-y-2">
                 <p className="text-[10px] font-semibold tracking-widest uppercase text-[#5A6270]">
                   Barème configuré
@@ -305,9 +305,9 @@ export default function AdminJeuxPage() {
                 {jeu.baremes.map((b) => (
                   <div
                     key={b.evenementId}
-                    className="flex items-center justify-between bg-[#F3F4F7] px-3.5 py-2 text-xs"
+                    className="flex items-center justify-between gap-3 bg-[#F3F4F7] px-3.5 py-2 text-xs"
                   >
-                    <span>{b.libelle}</span>
+                    <span className="min-w-0 break-words">{b.libelle}</span>
                     <div className="flex items-center gap-3">
                       <span className="font-semibold text-[#000091]">
                         {b.points} pts
@@ -317,7 +317,8 @@ export default function AdminJeuxPage() {
                         onClick={() =>
                           void handleDeleteBareme(jeu.id, b.evenementId)
                         }
-                        className="text-[#E1000F]"
+                        className="flex items-center justify-center text-[#E1000F]"
+                        aria-label="Supprimer la règle de barème"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -331,7 +332,7 @@ export default function AdminJeuxPage() {
                   <CustomSelect
                     size="sm"
                     variant="white"
-                    className="min-w-44 flex-1"
+                    className="w-full min-w-0 sm:w-auto sm:min-w-44 sm:flex-1"
                     value={input.evenementId}
                     onChange={(val) =>
                       setBaremeInputs((prev) => ({
@@ -356,7 +357,7 @@ export default function AdminJeuxPage() {
                         },
                       }))
                     }
-                    className="w-20 bg-white px-3 py-2 text-xs text-[#11141A] focus:outline-none"
+                    className="w-20 flex-1 bg-white px-3 py-2 text-xs sm:flex-none text-[#11141A] focus:outline-none"
                   />
                   <button
                     type="button"

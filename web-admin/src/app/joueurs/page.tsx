@@ -70,8 +70,8 @@ export default function AdminJoueursPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="glass-panel-strong p-8">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="glass-panel-strong p-5 sm:p-8">
         <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
           Athlètes
         </p>
@@ -93,7 +93,7 @@ export default function AdminJoueursPage() {
 
       <form
         onSubmit={handleCreate}
-        className="glass-panel-strong grid grid-cols-1 gap-4 p-6 md:grid-cols-3"
+        className="glass-panel-strong grid grid-cols-1 gap-3 p-5 sm:gap-4 sm:p-6 md:grid-cols-3"
       >
         <input
           type="text"
@@ -120,7 +120,7 @@ export default function AdminJoueursPage() {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {joueurs.map((j) => (
-          <div key={j.id} className="glass-panel-strong space-y-3 p-5">
+          <div key={j.id} className="glass-panel-strong min-w-0 space-y-3 p-4 sm:p-5">
             {editingId === j.id ? (
               <div className="space-y-2">
                 <input
@@ -155,20 +155,20 @@ export default function AdminJoueursPage() {
               </div>
             ) : (
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   {j.urlAvatar ? (
                     <img
                       src={j.urlAvatar}
                       alt={j.tagname}
-                      className="h-10 w-10 bg-[#F3F4F7] object-cover"
+                      className="h-10 w-10 shrink-0 bg-[#F3F4F7] object-cover"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 items-center justify-center bg-[#ECEEF3] text-xs font-semibold">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#ECEEF3] text-xs font-semibold">
                       {j.tagname.slice(0, 2).toUpperCase()}
                     </div>
                   )}
-                  <div>
-                    <p className="text-sm font-semibold text-[#11141A]">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#11141A]">
                       {j.tagname}
                     </p>
                     <p className="text-[11px] text-[#737B89]">
@@ -176,7 +176,7 @@ export default function AdminJoueursPage() {
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex shrink-0 gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -184,7 +184,7 @@ export default function AdminJoueursPage() {
                       setEditTagname(j.tagname);
                       setEditAvatar(j.urlAvatar ?? "");
                     }}
-                    className="bg-[#F2F4F8] p-2 text-[#11141A] hover:bg-white"
+                    className="flex items-center justify-center bg-[#F2F4F8] p-2 text-[#11141A] hover:bg-white"
                     aria-label="Modifier le joueur"
                   >
                     <Pencil className="h-3.5 w-3.5" />
@@ -192,7 +192,7 @@ export default function AdminJoueursPage() {
                   <button
                     type="button"
                     onClick={() => void handleDelete(j.id)}
-                    className="bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                    className="flex items-center justify-center bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
                     aria-label="Supprimer le joueur"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

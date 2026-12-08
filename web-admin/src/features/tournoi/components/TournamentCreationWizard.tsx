@@ -190,7 +190,7 @@ export function TournamentCreationWizard({
   };
 
   return (
-    <section className="glass-panel-strong space-y-6 p-6 md:p-8">
+    <section className="glass-panel-strong space-y-6 p-4 sm:p-6 md:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
@@ -205,7 +205,7 @@ export function TournamentCreationWizard({
           <button
             type="button"
             onClick={onClose}
-            className="bg-[#F3F4F7] p-2 text-[#5A6270] hover:bg-white hover:text-[#11141A]"
+            className="flex items-center justify-center bg-[#F3F4F7] p-2 text-[#5A6270] hover:bg-white hover:text-[#11141A]"
             aria-label="Fermer l'assistant"
           >
             <X className="h-4 w-4" />
@@ -525,7 +525,7 @@ export function TournamentCreationWizard({
               </button>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2 sm:flex-nowrap">
               <input
                 type="text"
                 value={teamDraftName}
@@ -537,7 +537,7 @@ export function TournamentCreationWizard({
                   }
                 }}
                 placeholder="Nom d'équipe (puis Entrée ou + Ajouter)"
-                className="flex-1 bg-[#F3F4F7] px-4 py-2.5 text-sm focus:bg-white focus:outline-none"
+                className="min-w-0 flex-1 bg-[#F3F4F7] px-4 py-2.5 text-sm focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
@@ -596,7 +596,7 @@ export function TournamentCreationWizard({
               <p className="text-[10px] uppercase tracking-wider text-[#5A6270]">
                 Tournoi
               </p>
-              <p className="mt-0.5 font-semibold text-[#11141A]">{nom}</p>
+              <p className="mt-0.5 break-words font-semibold text-[#11141A]">{nom}</p>
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-wider text-[#5A6270]">

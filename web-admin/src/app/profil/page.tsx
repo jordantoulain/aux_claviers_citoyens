@@ -89,15 +89,15 @@ export default function ProfilPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="glass-panel-strong p-8">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="glass-panel-strong p-5 sm:p-8">
         <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
           Compte administrateur
         </p>
         <h1 className="mt-2 text-2xl font-semibold text-[#11141A]">
           Mon profil
         </h1>
-        <p className="mt-1 text-xs text-[#5A6270]">ID : {user.id}</p>
+        <p className="mt-1 break-all text-xs text-[#5A6270]">ID : {user.id}</p>
       </div>
 
       {error && (
@@ -111,10 +111,10 @@ export default function ProfilPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
         <form
           onSubmit={handleUpdateDetails}
-          className="glass-panel-strong space-y-4 p-6"
+          className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6"
         >
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
             Informations personnelles
@@ -145,7 +145,7 @@ export default function ProfilPage() {
 
         <form
           onSubmit={handleUpdatePassword}
-          className="glass-panel-strong space-y-4 p-6"
+          className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6"
         >
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
             Sécurité — Mot de passe
@@ -184,7 +184,7 @@ export default function ProfilPage() {
 
         <form
           onSubmit={handleUpdateSource}
-          className="glass-panel-strong space-y-4 p-6 md:col-span-2"
+          className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6 md:col-span-2"
         >
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
             Source de recherche de jeux

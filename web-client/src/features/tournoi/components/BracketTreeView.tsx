@@ -65,7 +65,7 @@ export function BracketTreeView({
           <button
             type="button"
             onClick={() => setSelectedTeamId(null)}
-            className="bg-[#11141A] px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-white"
+            className="min-h-11 bg-[#11141A] px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-white lg:min-h-0"
           >
             Réinitialiser le focus
           </button>
@@ -73,7 +73,7 @@ export function BracketTreeView({
       </div>
 
       {/* Arbre horizontal par colonnes de rounds */}
-      <div className="glass-panel overflow-x-auto p-6 md:p-8">
+      <div className="glass-panel overflow-x-auto p-4 sm:p-6 md:p-8">
         <div className="flex min-w-max items-stretch gap-10">
           {Array.from({ length: expectedRounds }).map((_, colIdx) => {
             const round = sortedRounds[colIdx];

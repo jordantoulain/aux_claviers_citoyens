@@ -192,7 +192,7 @@ export function CustomDatePicker({
       </div>
 
       {open && (
-        <div className="absolute left-0 z-50 mt-1 w-72 bg-white p-4 shadow-[0_14px_32px_rgba(17,20,26,0.16)] ring-1 ring-[#E2E6EF]">
+        <div className="absolute left-0 z-50 mt-1 w-[min(20rem,calc(100vw-2rem))] bg-white p-3 sm:w-72 sm:p-4 shadow-[0_14px_32px_rgba(17,20,26,0.16)] ring-1 ring-[#E2E6EF]">
           {/* Navigation mois / année */}
           <div className="mb-3 flex items-center justify-between">
             <button
@@ -232,7 +232,7 @@ export function CustomDatePicker({
           <div className="grid grid-cols-7 gap-1">
             {calendarDays.map((cell, idx) => {
               if (!cell.day || !cell.iso) {
-                return <span key={`empty-${idx}`} className="h-8" />;
+                return <span key={`empty-${idx}`} className="h-11 sm:h-8" />;
               }
               const disabled = Boolean(minDate && cell.iso < minDate);
               const isSelected = cell.iso === value;
@@ -247,7 +247,7 @@ export function CustomDatePicker({
                     onChange(cell.iso!);
                     setOpen(false);
                   }}
-                  className={`h-8 text-xs font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+                  className={`cible-compacte h-11 text-xs font-medium tabular-nums transition-colors sm:h-8 disabled:cursor-not-allowed disabled:opacity-30 ${
                     isSelected
                       ? "bg-[#000091] font-semibold text-white"
                       : isToday

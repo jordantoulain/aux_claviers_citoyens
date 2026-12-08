@@ -43,7 +43,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="glass-panel-strong w-full max-w-md p-8 md:p-10">
+    <div className="glass-panel-strong w-full max-w-md p-6 sm:p-8 md:p-10">
       <div className="mb-8 space-y-2">
         <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
           Administration — CND
@@ -121,7 +121,7 @@ export default function RegisterPage() {
         Déjà inscrit ?{" "}
         <Link
           href="/login"
-          className="font-semibold text-[#11141A] hover:text-[#000091]"
+          className="inline-flex min-h-11 items-center font-semibold text-[#11141A] hover:text-[#000091]"
         >
           Se connecter
         </Link>

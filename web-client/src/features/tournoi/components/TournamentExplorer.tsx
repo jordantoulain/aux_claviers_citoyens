@@ -76,8 +76,61 @@ export function TournamentExplorer({
         />
       </div>
 
-      {/* Tableau des tournois */}
-      <div className="glass-panel-strong overflow-x-auto">
+      {/* Cartes des tournois (mobile) */}
+      <div className="space-y-2 md:hidden">
+        {filtered.length === 0 ? (
+          <div className="glass-panel-strong px-5 py-10 text-center text-sm text-[#5A6270]">
+            Aucun tournoi ne correspond à ces critères.
+          </div>
+        ) : (
+          filtered.map((t) => (
+            <article key={t.id} className="glass-panel-strong space-y-3 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <Link
+                  href={`/tournois/${t.id}`}
+                  className="flex min-h-11 min-w-0 items-center break-words text-sm font-semibold text-[#11141A] hover:text-[#000091]"
+                >
+                  {t.nom}
+                </Link>
+                <span
+                  className={`shrink-0 px-2.5 py-1 text-[10px] font-semibold tracking-widest uppercase ${
+                    t.statut
+                      ? "bg-[#000091] text-white"
+                      : "bg-[#E9ECF2] text-[#49505C]"
+                  }`}
+                >
+                  {t.statut ? "Actif" : "Inactif"}
+                </span>
+              </div>
+              <p className="text-xs text-[#5A6270]">
+                {t.jeu.titre} · {t.nbEquipes} équipes max
+              </p>
+              <p className="text-xs tabular-nums text-[#5A6270]">
+                {t.dateDebut ?? "—"} → {t.dateFin ?? "—"}
+              </p>
+              <div className="grid grid-cols-2 gap-1.5">
+                <Link
+                  href={`/tournois/${t.id}?view=classic`}
+                  className="flex min-h-11 items-center justify-center gap-1.5 bg-[#F2F4F8] text-[11px] font-medium uppercase tracking-wider text-[#11141A] hover:bg-[#11141A] hover:text-white"
+                >
+                  <LayoutList className="h-3.5 w-3.5" />
+                  Classique
+                </Link>
+                <Link
+                  href={`/tournois/${t.id}?view=tree`}
+                  className="flex min-h-11 items-center justify-center gap-1.5 bg-[#11141A] text-[11px] font-medium uppercase tracking-wider text-white hover:bg-[#000091]"
+                >
+                  <GitBranch className="h-3.5 w-3.5" />
+                  Arbre
+                </Link>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Tableau des tournois (tablette et ordinateur) */}
+      <div className="glass-panel-strong hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="bg-[#ECEEF3]/80 text-[11px] font-semibold tracking-wider uppercase text-[#5A6270]">
             <tr>
@@ -137,14 +190,14 @@ export function TournamentExplorer({
                     <div className="flex justify-end gap-1.5">
                       <Link
                         href={`/tournois/${t.id}?view=classic`}
-                        className="inline-flex items-center gap-1.5 bg-[#F2F4F8] px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#11141A] hover:bg-[#11141A] hover:text-white"
+                        className="inline-flex min-h-11 items-center gap-1.5 bg-[#F2F4F8] px-3 py-1.5 lg:min-h-0 text-[11px] font-medium uppercase tracking-wider text-[#11141A] hover:bg-[#11141A] hover:text-white"
                       >
                         <LayoutList className="h-3 w-3" />
                         Classique
                       </Link>
                       <Link
                         href={`/tournois/${t.id}?view=tree`}
-                        className="inline-flex items-center gap-1.5 bg-[#11141A] px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-white hover:bg-[#000091]"
+                        className="inline-flex min-h-11 items-center gap-1.5 bg-[#11141A] px-3 py-1.5 lg:min-h-0 text-[11px] font-medium uppercase tracking-wider text-white hover:bg-[#000091]"
                       >
                         <GitBranch className="h-3 w-3" />
                         Arbre

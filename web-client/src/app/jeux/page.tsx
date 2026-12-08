@@ -12,8 +12,8 @@ export default async function JeuxPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="glass-panel-strong p-8">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="glass-panel-strong p-5 sm:p-8">
         <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
           Disciplines
         </p>
@@ -48,19 +48,19 @@ export default async function JeuxPage() {
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-[#11141A]/75 via-[#11141A]/15 to-transparent"
                   />
-                  <h2 className="absolute bottom-4 left-6 right-6 text-lg font-semibold text-white">
+                  <h2 className="absolute bottom-4 left-5 right-5 break-words text-lg sm:left-6 sm:right-6 font-semibold text-white">
                     {jeu.titre}
                   </h2>
                 </div>
               ) : (
-                <div className="bg-[#11141A] px-6 py-8">
+                <div className="bg-[#11141A] px-5 py-8 sm:px-6">
                   <h2 className="text-lg font-semibold text-white">
                     {jeu.titre}
                   </h2>
                 </div>
               )}
 
-              <div className="flex flex-1 flex-col justify-between p-6">
+              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                 <div className="space-y-1.5">
                   <p className="text-[10px] font-semibold tracking-widest uppercase text-[#5A6270]">
                     Barème officiel
