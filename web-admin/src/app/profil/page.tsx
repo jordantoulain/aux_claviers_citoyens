@@ -10,6 +10,7 @@ import {
 } from "@/features/auth/passwordPolicy";
 import { utilisateurApi } from "@/features/utilisateur/utilisateurApi";
 import { catalogueApi } from "@/features/catalogue/catalogueApi";
+import { ClesApiCatalogueCard } from "@/features/catalogue/ClesApiCatalogueCard";
 import {
   SourceCatalogue,
   SourceCatalogueDto,
@@ -28,11 +29,14 @@ export default function ProfilPage() {
     user?.sourceCatalogue ?? "STEAM"
   );
 
-  useEffect(() => {
+  const chargerSources = () =>
     catalogueApi
       .sources()
       .then(setSources)
       .catch(() => setSources([]));
+
+  useEffect(() => {
+    void chargerSources();
   }, []);
 
   useEffect(() => {
@@ -211,6 +215,8 @@ export default function ProfilPage() {
             Enregistrer la source
           </button>
         </form>
+
+        <ClesApiCatalogueCard onChange={() => void chargerSources()} />
       </div>
     </div>
   );

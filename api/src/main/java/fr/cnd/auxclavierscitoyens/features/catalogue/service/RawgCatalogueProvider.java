@@ -3,6 +3,7 @@ package fr.cnd.auxclavierscitoyens.features.catalogue.service;
 import tools.jackson.databind.JsonNode;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueDetailDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueResultatDto;
+import fr.cnd.auxclavierscitoyens.features.catalogue.model.CleCatalogue;
 import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,22 +26,22 @@ public class RawgCatalogueProvider implements CatalogueProvider {
 
     private final RestClient restClient;
     private final String baseUrl;
-    private final String apiKey;
+    private final CatalogueCredentials credentials;
 
     /**
      * Initialise le connecteur.
      *
      * @param restClient client HTTP des catalogues
      * @param baseUrl    URL de base de l'API RAWG
-     * @param apiKey     clé API RAWG (vide si non configurée)
+     * @param credentials clés API (administration ou variables d'environnement)
      */
     public RawgCatalogueProvider(
             @Qualifier("catalogueRestClient") RestClient restClient,
             @Value("${app.catalogue.rawg.base-url:https://api.rawg.io/api}") String baseUrl,
-            @Value("${app.catalogue.rawg.api-key:}") String apiKey) {
+            CatalogueCredentials credentials) {
         this.restClient = restClient;
         this.baseUrl = CatalogueSupport.stripTrailingSlash(baseUrl);
-        this.apiKey = apiKey == null ? "" : apiKey.trim();
+        this.credentials = credentials;
     }
 
     @Override
@@ -50,11 +51,12 @@ public class RawgCatalogueProvider implements CatalogueProvider {
 
     @Override
     public boolean isConfigured() {
-        return !apiKey.isEmpty();
+        return !apiKey().isEmpty();
     }
 
     @Override
     public List<JeuCatalogueResultatDto> rechercher(String query) {
+        String apiKey = apiKey();
         JsonNode body = CatalogueSupport.call(source(), () -> restClient.get()
                 .uri(baseUrl + "/games?key={key}&search={q}&page_size={size}", apiKey, query, MAX_RESULTATS)
                 .retrieve()
@@ -79,6 +81,7 @@ public class RawgCatalogueProvider implements CatalogueProvider {
     @Override
     public JeuCatalogueDetailDto details(String idExterne) {
         CatalogueSupport.requireNumericId(idExterne);
+        String apiKey = apiKey();
         JsonNode game = CatalogueSupport.call(source(), () -> restClient.get()
                 .uri(baseUrl + "/games/{id}?key={key}", idExterne, apiKey)
                 .retrieve()
@@ -89,5 +92,10 @@ public class RawgCatalogueProvider implements CatalogueProvider {
                 game.path("background_image_additional").asString(null),
                 image);
         return new JeuCatalogueDetailDto(source(), idExterne, game.path("name").asString(""), image, banniere);
+    }
+
+    private String apiKey() {
+        String value = credentials.valeur(CleCatalogue.RAWG_API_KEY);
+        return value == null ? "" : value;
     }
 }
