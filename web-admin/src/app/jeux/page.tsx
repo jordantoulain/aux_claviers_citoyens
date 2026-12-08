@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { jeuApi } from "@/features/jeu/jeuApi";
 import { EvenementDto, JeuDto } from "@/features/jeu/types";
 import { RechercheJeuCatalogue } from "@/features/catalogue/RechercheJeuCatalogue";
@@ -255,38 +256,48 @@ export default function AdminJeuxPage() {
           return (
             <article
               key={jeu.id}
-              className="glass-panel-strong flex flex-col justify-between space-y-5 p-6"
+              className="glass-panel-strong flex flex-col overflow-hidden"
             >
-              {jeu.urlBanniere && (
-                <img
-                  src={jeu.urlBanniere}
-                  alt=""
-                  className="-mx-6 -mt-6 h-28 w-[calc(100%+3rem)] max-w-none bg-[#ECEEF3] object-cover"
-                />
-              )}
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  {jeu.urlImage && (
-                    <img
-                      src={jeu.urlImage}
-                      alt={jeu.titre}
-                      className="h-14 w-20 bg-[#ECEEF3] object-cover"
-                    />
-                  )}
-                  <h3 className="text-lg font-semibold text-[#11141A]">
+              {jeu.urlImage ? (
+                <div className="relative h-36 w-full overflow-hidden bg-[#11141A]">
+                  <img
+                    src={jeu.urlImage}
+                    alt={jeu.titre}
+                    className="h-full w-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#11141A]/80 via-[#11141A]/20 to-transparent"
+                  />
+                  <h3 className="absolute bottom-3.5 left-5 right-14 truncate text-lg font-semibold text-white">
                     {jeu.titre}
                   </h3>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteGame(jeu.id)}
+                    className="absolute right-3 top-3 bg-white/90 p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                    aria-label="Supprimer le jeu"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteGame(jeu.id)}
-                  className="bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
-                  aria-label="Supprimer le jeu"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
+              ) : (
+                <div className="flex items-center justify-between bg-[#11141A] px-6 py-4">
+                  <h3 className="text-lg font-semibold text-white">
+                    {jeu.titre}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteGame(jeu.id)}
+                    className="bg-white/90 p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                    aria-label="Supprimer le jeu"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
 
+              <div className="flex flex-1 flex-col justify-between space-y-5 p-6">
               <div className="space-y-2">
                 <p className="text-[10px] font-semibold tracking-widest uppercase text-[#5A6270]">
                   Barème configuré
@@ -316,23 +327,23 @@ export default function AdminJeuxPage() {
               </div>
 
               {evenements.length > 0 && (
-                <div className="flex flex-wrap gap-2 bg-[#F6F7FA] p-3">
-                  <select
+                <div className="flex flex-wrap items-center gap-2 bg-[#F6F7FA] p-3">
+                  <CustomSelect
+                    size="sm"
+                    variant="white"
+                    className="min-w-44 flex-1"
                     value={input.evenementId}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       setBaremeInputs((prev) => ({
                         ...prev,
-                        [jeu.id]: { ...input, evenementId: e.target.value },
+                        [jeu.id]: { ...input, evenementId: val },
                       }))
                     }
-                    className="flex-1 bg-white px-3 py-2 text-xs text-[#11141A] focus:outline-none"
-                  >
-                    {evenements.map((ev) => (
-                      <option key={ev.id} value={ev.id}>
-                        {ev.libelle}
-                      </option>
-                    ))}
-                  </select>
+                    options={evenements.map((ev) => ({
+                      value: ev.id,
+                      label: ev.libelle,
+                    }))}
+                  />
                   <input
                     type="number"
                     value={input.points}
@@ -356,6 +367,7 @@ export default function AdminJeuxPage() {
                   </button>
                 </div>
               )}
+              </div>
             </article>
           );
         })}

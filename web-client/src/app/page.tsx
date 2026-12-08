@@ -175,20 +175,20 @@ export default async function HomePage() {
           {jeux.map((jeu) => (
             <div
               key={jeu.id}
-              className="glass-panel-strong flex items-center gap-4 p-5"
+              className="glass-panel-strong flex h-24 items-stretch overflow-hidden"
             >
               {jeu.urlImage ? (
                 <img
                   src={jeu.urlImage}
                   alt={jeu.titre}
-                  className="h-14 w-20 bg-[#ECEEF3] object-cover"
+                  className="h-full w-32 shrink-0 bg-[#11141A] object-cover"
                 />
               ) : (
-                <div className="flex h-14 w-20 items-center justify-center bg-[#ECEEF3] text-xs font-semibold">
+                <div className="flex h-full w-32 shrink-0 items-center justify-center bg-[#11141A] text-xs font-semibold text-white">
                   {jeu.titre.slice(0, 2).toUpperCase()}
                 </div>
               )}
-              <div>
+              <div className="flex flex-col justify-center px-5 py-3">
                 <h3 className="text-sm font-semibold text-[#11141A]">
                   {jeu.titre}
                 </h3>

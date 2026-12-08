@@ -26,7 +26,7 @@ export default async function JeuxPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {jeux.length === 0 ? (
           <div className="glass-panel-strong col-span-full p-10 text-center text-sm text-[#5A6270]">
             Aucun jeu enregistré.
@@ -35,42 +35,54 @@ export default async function JeuxPage() {
           jeux.map((jeu) => (
             <article
               key={jeu.id}
-              className="glass-panel-strong flex flex-col justify-between p-6"
+              className="glass-panel-strong flex flex-col overflow-hidden"
             >
-              <div>
-                {(jeu.urlBanniere || jeu.urlImage) && (
+              {jeu.urlImage ? (
+                <div className="relative h-48 w-full overflow-hidden bg-[#11141A]">
                   <img
                     src={jeu.urlBanniere ?? jeu.urlImage ?? undefined}
                     alt={jeu.titre}
-                    className="mb-5 h-40 w-full bg-[#ECEEF3] object-cover"
+                    className="h-full w-full object-cover"
                   />
-                )}
-                <h2 className="text-lg font-semibold text-[#11141A]">
-                  {jeu.titre}
-                </h2>
-              </div>
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#11141A]/75 via-[#11141A]/15 to-transparent"
+                  />
+                  <h2 className="absolute bottom-4 left-6 right-6 text-lg font-semibold text-white">
+                    {jeu.titre}
+                  </h2>
+                </div>
+              ) : (
+                <div className="bg-[#11141A] px-6 py-8">
+                  <h2 className="text-lg font-semibold text-white">
+                    {jeu.titre}
+                  </h2>
+                </div>
+              )}
 
-              <div className="mt-5 space-y-1.5">
-                <p className="text-[10px] font-semibold tracking-widest uppercase text-[#5A6270]">
-                  Barème officiel
-                </p>
-                {jeu.baremes.length === 0 ? (
-                  <p className="bg-[#F3F4F7] px-3 py-2 text-xs text-[#737B89]">
-                    Aucun barème configuré
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div className="space-y-1.5">
+                  <p className="text-[10px] font-semibold tracking-widest uppercase text-[#5A6270]">
+                    Barème officiel
                   </p>
-                ) : (
-                  jeu.baremes.map((b) => (
-                    <div
-                      key={b.evenementId}
-                      className="flex items-center justify-between bg-[#F3F4F7] px-3 py-2 text-xs"
-                    >
-                      <span className="text-[#11141A]">{b.libelle}</span>
-                      <span className="font-semibold tabular-nums text-[#000091]">
-                        {b.points >= 0 ? `+${b.points}` : b.points} pts
-                      </span>
-                    </div>
-                  ))
-                )}
+                  {jeu.baremes.length === 0 ? (
+                    <p className="bg-[#F3F4F7] px-3 py-2 text-xs text-[#737B89]">
+                      Aucun barème configuré
+                    </p>
+                  ) : (
+                    jeu.baremes.map((b) => (
+                      <div
+                        key={b.evenementId}
+                        className="flex items-center justify-between bg-[#F3F4F7] px-3 py-2 text-xs"
+                      >
+                        <span className="text-[#11141A]">{b.libelle}</span>
+                        <span className="font-semibold tabular-nums text-[#000091]">
+                          {b.points >= 0 ? `+${b.points}` : b.points} pts
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             </article>
           ))

@@ -1,6 +1,5 @@
 package fr.cnd.auxclavierscitoyens.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.cnd.auxclavierscitoyens.common.ApiErrorResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +21,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.util.Arrays;
@@ -107,7 +107,8 @@ public class SecurityConfig {
                                 "/api/jeux/**",
                                 "/api/evenements/**",
                                 "/api/joueurs/**",
-                                "/api/rounds/**")
+                                "/api/rounds/**",
+                                "/api/avatars/**")
                         .permitAll()
                         .anyRequest().hasRole("ADMIN"));
 

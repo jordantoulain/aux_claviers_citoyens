@@ -105,7 +105,10 @@ export function BracketTreeView({
               >
                 {/* En-tête de colonne de round */}
                 <div className="mb-6 bg-white px-4 py-3">
-                  <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#000091]">
+                  <p
+                    className="text-[10px] font-semibold tracking-[0.14em] uppercase"
+                    style={{ color: "var(--theme-accent)" }}
+                  >
                     Étape {colIdx + 1}
                   </p>
                   <h3 className="mt-0.5 text-sm font-semibold text-[#11141A]">
@@ -179,9 +182,18 @@ export function BracketTreeView({
                                           isSelected ? null : p.equipeId
                                         )
                                       }
+                                      style={
+                                        isSelected
+                                          ? {
+                                              backgroundColor:
+                                                "var(--theme-accent)",
+                                              color: "var(--theme-accent-ink)",
+                                            }
+                                          : undefined
+                                      }
                                       className={`flex w-full items-center justify-between px-3 py-2 text-left transition-colors ${
                                         isSelected
-                                          ? "bg-[#000091] text-white"
+                                          ? ""
                                           : isWinner
                                             ? "bg-[#11141A] text-white"
                                             : "bg-[#F3F4F7] text-[#11141A] hover:bg-[#E7E9EF]"

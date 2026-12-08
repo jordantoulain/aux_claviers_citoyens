@@ -73,10 +73,16 @@ export function ClassicTournamentView({
                 >
                   <div className="flex items-start justify-between">
                     <span
-                      className={`px-2.5 py-1 text-[11px] font-semibold tracking-widest uppercase ${
+                      style={
                         idx === 0
-                          ? "bg-[#000091] text-white"
-                          : "bg-[#E9ECF2] text-[#11141A]"
+                          ? {
+                              backgroundColor: "var(--theme-accent)",
+                              color: "var(--theme-accent-ink)",
+                            }
+                          : undefined
+                      }
+                      className={`px-2.5 py-1 text-[11px] font-semibold tracking-widest uppercase ${
+                        idx === 0 ? "" : "bg-[#E9ECF2] text-[#11141A]"
                       }`}
                     >
                       #{idx + 1}
@@ -254,9 +260,18 @@ export function ClassicTournamentView({
                                 return (
                                   <div
                                     key={p.equipeId}
+                                    style={
+                                      isWinner
+                                        ? {
+                                            backgroundColor:
+                                              "var(--theme-accent)",
+                                            color: "var(--theme-accent-ink)",
+                                          }
+                                        : undefined
+                                    }
                                     className={`flex items-center justify-between px-4 py-2.5 ${
                                       isWinner
-                                        ? "bg-[#11141A] text-white"
+                                        ? ""
                                         : "bg-[#F3F4F7] text-[#11141A]"
                                     }`}
                                   >

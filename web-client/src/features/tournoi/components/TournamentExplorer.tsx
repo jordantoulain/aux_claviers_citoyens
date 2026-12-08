@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { GitBranch, LayoutList, Search } from "lucide-react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { JeuDto } from "@/features/jeu/types";
 import { TournoiSummaryDto } from "@/features/tournoi/types";
 
@@ -51,30 +52,28 @@ export function TournamentExplorer({
           />
         </div>
 
-        <select
+        <CustomSelect
           value={selectedJeuId}
-          onChange={(e) => setSelectedJeuId(e.target.value)}
-          className="bg-[#F3F4F7] px-3.5 py-2.5 text-sm text-[#11141A] focus:bg-white focus:outline-none"
-        >
-          <option value="ALL">Tous les jeux</option>
-          {jeux.map((j) => (
-            <option key={j.id} value={j.id}>
-              {j.titre}
-            </option>
-          ))}
-        </select>
+          onChange={setSelectedJeuId}
+          variant="muted"
+          options={[
+            { value: "ALL", label: "Tous les jeux" },
+            ...jeux.map((j) => ({ value: j.id, label: j.titre })),
+          ]}
+        />
 
-        <select
+        <CustomSelect
           value={statutFilter}
-          onChange={(e) =>
-            setStatutFilter(e.target.value as "ALL" | "ACTIVE" | "INACTIVE")
+          onChange={(val) =>
+            setStatutFilter(val as "ALL" | "ACTIVE" | "INACTIVE")
           }
-          className="bg-[#F3F4F7] px-3.5 py-2.5 text-sm text-[#11141A] focus:bg-white focus:outline-none"
-        >
-          <option value="ALL">Tous les statuts</option>
-          <option value="ACTIVE">En cours / Actifs</option>
-          <option value="INACTIVE">Inactifs / Terminés</option>
-        </select>
+          variant="muted"
+          options={[
+            { value: "ALL", label: "Tous les statuts" },
+            { value: "ACTIVE", label: "En cours / Actifs" },
+            { value: "INACTIVE", label: "Inactifs / Terminés" },
+          ]}
+        />
       </div>
 
       {/* Tableau des tournois */}

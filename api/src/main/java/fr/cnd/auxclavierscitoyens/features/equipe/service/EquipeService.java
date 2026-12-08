@@ -3,6 +3,7 @@ package fr.cnd.auxclavierscitoyens.features.equipe.service;
 import fr.cnd.auxclavierscitoyens.common.BusinessRuleException;
 import fr.cnd.auxclavierscitoyens.common.MessageResponseDto;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
+import fr.cnd.auxclavierscitoyens.features.avatar.service.AvatarService;
 import fr.cnd.auxclavierscitoyens.features.equipe.dto.CreateEquipeRequestDto;
 import fr.cnd.auxclavierscitoyens.features.equipe.dto.EquipeResponseDto;
 import fr.cnd.auxclavierscitoyens.features.equipe.dto.UpdateEquipeRequestDto;
@@ -35,6 +36,7 @@ public class EquipeService {
     private final JoueurRepository joueurRepository;
     private final BaremeRepository baremeRepository;
     private final JoueurService joueurService;
+    private final AvatarService avatarService;
 
     /**
      * Initialise le service des équipes.
@@ -44,18 +46,21 @@ public class EquipeService {
      * @param joueurRepository  dépôt JPA joueur
      * @param baremeRepository  dépôt JPA barème
      * @param joueurService     service joueur
+     * @param avatarService     service interne de génération d'avatars SVG
      */
     public EquipeService(
             EquipeRepository equipeRepository,
             TournoiRepository tournoiRepository,
             JoueurRepository joueurRepository,
             BaremeRepository baremeRepository,
-            JoueurService joueurService) {
+            JoueurService joueurService,
+            AvatarService avatarService) {
         this.equipeRepository = equipeRepository;
         this.tournoiRepository = tournoiRepository;
         this.joueurRepository = joueurRepository;
         this.baremeRepository = baremeRepository;
         this.joueurService = joueurService;
+        this.avatarService = avatarService;
     }
 
     /**
@@ -86,10 +91,11 @@ public class EquipeService {
         if (currentCount >= tournoi.getNbEquipes()) {
             throw new BusinessRuleException("Le tournoi a atteint sa capacité maximale de " + tournoi.getNbEquipes() + " équipes.");
         }
+        String nom = request.nom().trim();
         String urlImage = request.urlImage() == null || request.urlImage().isBlank()
-                ? null
+                ? avatarService.buildEquipeLogoUrl(nom)
                 : request.urlImage().trim();
-        Equipe saved = equipeRepository.save(new Equipe(request.nom().trim(), urlImage, tournoi));
+        Equipe saved = equipeRepository.save(new Equipe(nom, urlImage, tournoi));
         return toResponseDto(saved);
     }
 
@@ -116,11 +122,18 @@ public class EquipeService {
     @Transactional
     public EquipeResponseDto updateTeam(UUID tournoiId, UUID equipeId, UpdateEquipeRequestDto request) {
         Equipe equipe = findEquipeInTournoi(tournoiId, equipeId);
+        boolean nomUpdated = false;
         if (request.nom() != null && !request.nom().isBlank()) {
             equipe.setNom(request.nom().trim());
+            nomUpdated = true;
         }
         if (request.urlImage() != null) {
-            equipe.setUrlImage(request.urlImage().isBlank() ? null : request.urlImage().trim());
+            equipe.setUrlImage(request.urlImage().isBlank()
+                    ? avatarService.buildEquipeLogoUrl(equipe.getNom())
+                    : request.urlImage().trim());
+        } else if (nomUpdated && (equipe.getUrlImage() == null
+                || equipe.getUrlImage().startsWith(AvatarService.EQUIPE_LOGO_PREFIX))) {
+            equipe.setUrlImage(avatarService.buildEquipeLogoUrl(equipe.getNom()));
         }
         if (request.points() != null) {
             equipe.setPoints(request.points());
