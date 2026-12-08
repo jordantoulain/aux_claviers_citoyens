@@ -1,6 +1,6 @@
 package fr.cnd.auxclavierscitoyens.features.catalogue.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueDetailDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueResultatDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
@@ -69,9 +69,9 @@ public class RawgCatalogueProvider implements CatalogueProvider {
                 continue;
             }
             resultats.add(new JeuCatalogueResultatDto(
-                    game.path("id").asText(),
-                    game.path("name").asText(),
-                    CatalogueSupport.httpsOrNull(game.path("background_image").asText(null))));
+                    game.path("id").asString(""),
+                    game.path("name").asString(""),
+                    CatalogueSupport.httpsOrNull(game.path("background_image").asString(null))));
         }
         return resultats;
     }
@@ -84,10 +84,10 @@ public class RawgCatalogueProvider implements CatalogueProvider {
                 .retrieve()
                 .body(JsonNode.class));
 
-        String image = CatalogueSupport.httpsOrNull(game.path("background_image").asText(null));
+        String image = CatalogueSupport.httpsOrNull(game.path("background_image").asString(null));
         String banniere = CatalogueSupport.firstHttps(
-                game.path("background_image_additional").asText(null),
+                game.path("background_image_additional").asString(null),
                 image);
-        return new JeuCatalogueDetailDto(source(), idExterne, game.path("name").asText(), image, banniere);
+        return new JeuCatalogueDetailDto(source(), idExterne, game.path("name").asString(""), image, banniere);
     }
 }

@@ -1,6 +1,6 @@
 package fr.cnd.auxclavierscitoyens.features.catalogue.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueDetailDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueResultatDto;
@@ -86,9 +86,9 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
                 continue;
             }
             resultats.add(new JeuCatalogueResultatDto(
-                    game.path("id").asText(),
-                    game.path("name").asText(),
-                    imageUrl("t_thumb", game.path("cover").path("image_id").asText(null))));
+                    game.path("id").asString(""),
+                    game.path("name").asString(""),
+                    imageUrl("t_thumb", game.path("cover").path("image_id").asString(null))));
         }
         return resultats;
     }
@@ -102,12 +102,12 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
             throw new ResourceNotFoundException("Jeu introuvable sur IGDB : " + idExterne);
         }
         JsonNode game = games.get(0);
-        String image = imageUrl("t_cover_big", game.path("cover").path("image_id").asText(null));
+        String image = imageUrl("t_cover_big", game.path("cover").path("image_id").asString(null));
         String banniere = CatalogueSupport.firstHttps(
-                imageUrl("t_1080p", game.path("artworks").path(0).path("image_id").asText(null)),
-                imageUrl("t_1080p", game.path("screenshots").path(0).path("image_id").asText(null)),
+                imageUrl("t_1080p", game.path("artworks").path(0).path("image_id").asString(null)),
+                imageUrl("t_1080p", game.path("screenshots").path(0).path("image_id").asString(null)),
                 image);
-        return new JeuCatalogueDetailDto(source(), idExterne, game.path("name").asText(), image, banniere);
+        return new JeuCatalogueDetailDto(source(), idExterne, game.path("name").asString(""), image, banniere);
     }
 
     private JsonNode queryGames(String apicalypse) {
@@ -131,7 +131,7 @@ public class IgdbCatalogueProvider implements CatalogueProvider {
                         clientId, clientSecret)
                 .retrieve()
                 .body(JsonNode.class));
-        accessToken = body.path("access_token").asText();
+        accessToken = body.path("access_token").asString("");
         long expiresIn = body.path("expires_in").asLong(3600);
         // Marge de sécurité d'une minute avant l'expiration réelle
         tokenExpiresAt = clock.instant().plusSeconds(Math.max(0, expiresIn - 60));
