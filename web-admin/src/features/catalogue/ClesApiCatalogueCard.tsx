@@ -15,7 +15,7 @@ const INPUT =
 const BUTTON =
   "bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091] disabled:opacity-50";
 const BUTTON_SECONDAIRE =
-  "border border-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-[#11141A] hover:border-[#E1000F] hover:text-[#E1000F] disabled:opacity-50";
+  "bg-[#F2F4F8] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-[#E1000F] transition-colors hover:bg-[#E1000F] hover:text-white disabled:opacity-50";
 
 function statut(champ: CleApiChampDto): string {
   if (!champ.configure) return "Non renseignée";
