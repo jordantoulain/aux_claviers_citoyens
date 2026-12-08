@@ -184,6 +184,44 @@ class ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.joueurs", hasSize(1)));
 
+        // Duplicate team name in same tournament -> 409 Conflict
+        mockMvc.perform(post("/api/tournois/{tournoiId}/equipes", tournoiId)
+                        .session(authSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nom\":\"alpha\"}"))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(put("/api/tournois/{tournoiId}/equipes/{equipeId}", tournoiId, equipe2Id)
+                        .session(authSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nom\":\"ALPHA\"}"))
+                .andExpect(status().isConflict());
+
+        // Player already in a team of the same tournament -> 400 Bad Request
+        mockMvc.perform(post("/api/tournois/{t}/equipes/{e}/joueurs/{j}", tournoiId, equipe2Id, joueurId)
+                        .session(authSession))
+                .andExpect(status().isBadRequest());
+
+        // Same team name and same player in a DIFFERENT tournament -> allowed
+        String otherTournoiId = readId(mockMvc.perform(post("/api/tournois")
+                        .session(authSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nom\":\"Autre Tournoi\",\"jeuId\":\"%s\",\"nbEquipes\":4,\"statut\":true}".formatted(jeuId)))
+                .andExpect(status().isCreated())
+                .andReturn());
+
+        String otherEquipeId = readId(mockMvc.perform(post("/api/tournois/{tournoiId}/equipes", otherTournoiId)
+                        .session(authSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nom\":\"Alpha\"}"))
+                .andExpect(status().isCreated())
+                .andReturn());
+
+        mockMvc.perform(post("/api/tournois/{t}/equipes/{e}/joueurs/{j}", otherTournoiId, otherEquipeId, joueurId)
+                        .session(authSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.joueurs", hasSize(1)));
+
         // 7. Create rounds & match, update score & award ranking points
         MvcResult roundsRes = mockMvc.perform(post("/api/tournois/{tournoiId}/rounds", tournoiId)
                         .session(authSession)
