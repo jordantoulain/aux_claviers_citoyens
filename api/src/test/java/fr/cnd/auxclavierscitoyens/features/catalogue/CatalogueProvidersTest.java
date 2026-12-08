@@ -6,6 +6,7 @@ import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueDetailDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueResultatDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
+import fr.cnd.auxclavierscitoyens.features.catalogue.service.FreeToGameCatalogueProvider;
 import fr.cnd.auxclavierscitoyens.features.catalogue.service.IgdbCatalogueProvider;
 import fr.cnd.auxclavierscitoyens.features.catalogue.service.RawgCatalogueProvider;
 import fr.cnd.auxclavierscitoyens.features.catalogue.service.SteamCatalogueProvider;
@@ -26,6 +27,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withResourceNotFound;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
@@ -138,6 +140,69 @@ class CatalogueProvidersTest {
 
         assertThat(rawg.rechercher("zelda")).containsExactly(
                 new JeuCatalogueResultatDto("22511", "The Legend of Zelda", "https://media.test/z.jpg"));
+    }
+
+    @Test
+    void freeToGameFiltersCachedListIgnoringCaseAndAccents() {
+        FreeToGameCatalogueProvider f2g = new FreeToGameCatalogueProvider(restClient, "https://f2g.test/api");
+        // Un seul appel attendu : la liste est mise en cache entre deux recherches.
+        server.expect(requestTo("https://f2g.test/api/games"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("""
+                        [
+                          {"id":452,"title":"Call of Duty: Warzone","thumbnail":"https://f2g.test/g/452/thumbnail.jpg"},
+                          {"id":540,"title":"Overwatch","thumbnail":"https://f2g.test/g/540/thumbnail.jpg"},
+                          {"id":11,"title":"Neverwinter","thumbnail":"http://insecure.test/11.jpg"},
+                          {"id":12,"title":"Pokémon Unite","thumbnail":"https://f2g.test/g/12/thumbnail.jpg"}
+                        ]""", MediaType.APPLICATION_JSON));
+
+        List<JeuCatalogueResultatDto> warzone = f2g.rechercher("duty WARZONE");
+        List<JeuCatalogueResultatDto> pokemon = f2g.rechercher("pokemon");
+        List<JeuCatalogueResultatDto> ponctuation = f2g.rechercher("!!");
+
+        server.verify();
+        assertThat(warzone).containsExactly(new JeuCatalogueResultatDto("452", "Call of Duty: Warzone",
+                "https://f2g.test/g/452/thumbnail.jpg"));
+        assertThat(pokemon).extracting(JeuCatalogueResultatDto::idExterne).containsExactly("12");
+        assertThat(ponctuation).isEmpty();
+    }
+
+    @Test
+    void freeToGameRanksTitlesStartingWithQueryFirst() {
+        FreeToGameCatalogueProvider f2g = new FreeToGameCatalogueProvider(restClient, "https://f2g.test/api");
+        server.expect(requestTo("https://f2g.test/api/games"))
+                .andRespond(withSuccess("""
+                        [{"id":1,"title":"Neverwinter"},{"id":2,"title":"Winter Games"}]""",
+                        MediaType.APPLICATION_JSON));
+
+        assertThat(f2g.rechercher("winter")).extracting(JeuCatalogueResultatDto::idExterne)
+                .containsExactly("2", "1");
+    }
+
+    @Test
+    void freeToGameDetailsUseFirstScreenshotAsBanner() {
+        FreeToGameCatalogueProvider f2g = new FreeToGameCatalogueProvider(restClient, "https://f2g.test/api");
+        server.expect(requestTo("https://f2g.test/api/game?id=452"))
+                .andRespond(withSuccess("""
+                        {"id":452,"title":"Call of Duty: Warzone",
+                         "thumbnail":"https://f2g.test/g/452/thumbnail.jpg",
+                         "screenshots":[{"id":1124,"image":"https://f2g.test/g/452/Warzone-1.jpg"}]}""",
+                        MediaType.APPLICATION_JSON));
+
+        JeuCatalogueDetailDto detail = f2g.details("452");
+
+        assertThat(detail).isEqualTo(new JeuCatalogueDetailDto(SourceCatalogue.FREETOGAME, "452",
+                "Call of Duty: Warzone", "https://f2g.test/g/452/thumbnail.jpg",
+                "https://f2g.test/g/452/Warzone-1.jpg"));
+    }
+
+    @Test
+    void freeToGameUnknownGameIsNotFound() {
+        FreeToGameCatalogueProvider f2g = new FreeToGameCatalogueProvider(restClient, "https://f2g.test/api");
+        server.expect(requestTo("https://f2g.test/api/game?id=999999"))
+                .andRespond(withResourceNotFound());
+
+        assertThatThrownBy(() -> f2g.details("999999")).isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test

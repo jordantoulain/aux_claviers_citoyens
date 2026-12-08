@@ -82,8 +82,9 @@ class CatalogueJeuxIntegrationTest {
     void sourcesListShowsOnlySteamAvailableWithoutKeys() throws Exception {
         mockMvc.perform(get("/api/catalogue-jeux/sources").session(adminSession))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$[?(@.code == 'STEAM')].disponible").value(true))
+                .andExpect(jsonPath("$[?(@.code == 'FREETOGAME')].disponible").value(true))
                 .andExpect(jsonPath("$[?(@.code == 'RAWG')].disponible").value(false))
                 .andExpect(jsonPath("$[?(@.code == 'IGDB')].disponible").value(false));
     }
@@ -108,6 +109,13 @@ class CatalogueJeuxIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"sourceCatalogue\":\"INCONNUE\"}"))
                 .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/utilisateurs/{id}", adminId)
+                        .session(adminSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sourceCatalogue\":\"FREETOGAME\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sourceCatalogue").value("FREETOGAME"));
 
         mockMvc.perform(put("/api/utilisateurs/{id}", adminId)
                         .session(adminSession)

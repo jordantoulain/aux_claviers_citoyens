@@ -49,6 +49,9 @@ app:
       base-url: https://api.rawg.io/api
       # Clé gratuite : https://rawg.io/apidocs — vide = source RAWG indisponible
       api-key: ${RAWG_API_KEY:}
+    freetogame:
+      # Jeux gratuits, aucune clé requise
+      base-url: https://www.freetogame.com/api
     igdb:
       base-url: https://api.igdb.com/v4
       token-url: https://id.twitch.tv/oauth2/token
