@@ -1,7 +1,10 @@
 package fr.cnd.auxclavierscitoyens.features.utilisateur.model;
 
+import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,6 +31,10 @@ public class Utilisateur {
 
     @Column(length = 120)
     private String nom;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source_catalogue", nullable = false, length = 20)
+    private SourceCatalogue sourceCatalogue = SourceCatalogue.STEAM;
 
     /**
      * Constructeur JPA.
@@ -102,5 +109,19 @@ public class Utilisateur {
      */
     public void setNom(String nom) {
         this.nom = nom;
+    }
+
+    /**
+     * @return base de données de jeux choisie pour la recherche
+     */
+    public SourceCatalogue getSourceCatalogue() {
+        return sourceCatalogue;
+    }
+
+    /**
+     * @param sourceCatalogue base de données de jeux choisie pour la recherche
+     */
+    public void setSourceCatalogue(SourceCatalogue sourceCatalogue) {
+        this.sourceCatalogue = sourceCatalogue;
     }
 }

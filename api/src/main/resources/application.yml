@@ -40,6 +40,22 @@ app:
       # Fenêtre d'observation et durée du blocage
       lock-duration: ${LOGIN_LOCK_DURATION:15m}
 
+  # Bases de données publiques de jeux vidéo (recherche dans le back-office)
+  catalogue:
+    timeout: ${CATALOGUE_TIMEOUT:5s}
+    steam:
+      base-url: https://store.steampowered.com
+    rawg:
+      base-url: https://api.rawg.io/api
+      # Clé gratuite : https://rawg.io/apidocs — vide = source RAWG indisponible
+      api-key: ${RAWG_API_KEY:}
+    igdb:
+      base-url: https://api.igdb.com/v4
+      token-url: https://id.twitch.tv/oauth2/token
+      # Application Twitch : https://dev.twitch.tv/console — vide = source IGDB indisponible
+      client-id: ${IGDB_CLIENT_ID:}
+      client-secret: ${IGDB_CLIENT_SECRET:}
+
 springdoc:
   api-docs:
     # Mettre API_DOCS_ENABLED=false en production pour masquer Swagger et /v3/api-docs

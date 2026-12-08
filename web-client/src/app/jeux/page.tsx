@@ -40,7 +40,7 @@ export default async function JeuxPage() {
               {jeu.urlImage ? (
                 <div className="relative h-48 w-full overflow-hidden bg-[#11141A]">
                   <img
-                    src={jeu.urlImage}
+                    src={jeu.urlBanniere ?? jeu.urlImage ?? undefined}
                     alt={jeu.titre}
                     className="h-full w-full object-cover"
                   />

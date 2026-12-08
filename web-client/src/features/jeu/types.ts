@@ -8,11 +8,13 @@ export interface JeuSummaryDto {
   id: string;
   titre: string;
   urlImage: string | null;
+  urlBanniere: string | null;
 }
 
 export interface JeuDto {
   id: string;
   titre: string;
   urlImage: string | null;
+  urlBanniere: string | null;
   baremes: BaremeDto[];
 }

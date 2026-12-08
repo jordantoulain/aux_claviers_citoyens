@@ -3,12 +3,12 @@ import { BaremeDto, EvenementDto, JeuDto } from "./types";
 
 export const jeuApi = {
   listGames: () => apiFetch<JeuDto[]>("/api/jeux"),
-  createGame: (body: { titre: string; urlImage: string }) =>
+  createGame: (body: { titre: string; urlImage: string; urlBanniere?: string }) =>
     apiFetch<JeuDto>("/api/jeux", {
       method: "POST",
       body: JSON.stringify(body),
     }),
-  updateGame: (jeuId: string, body: { titre?: string; urlImage?: string }) =>
+  updateGame: (jeuId: string, body: { titre?: string; urlImage?: string; urlBanniere?: string }) =>
     apiFetch<JeuDto>(`/api/jeux/${jeuId}`, {
       method: "PUT",
       body: JSON.stringify(body),

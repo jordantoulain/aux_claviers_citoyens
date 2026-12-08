@@ -9,7 +9,9 @@ import java.util.UUID;
  * @param id       identifiant UUID
  * @param titre    titre du jeu
  * @param urlImage URL de l'image
+ * @param urlBanniere URL de la bannière
  * @param baremes  barèmes associés
  */
-public record JeuResponseDto(UUID id, String titre, String urlImage, List<BaremeResponseDto> baremes) {
+public record JeuResponseDto(
+        UUID id, String titre, String urlImage, String urlBanniere, List<BaremeResponseDto> baremes) {
 }
