@@ -1,6 +1,7 @@
 package fr.cnd.auxclavierscitoyens.features.equipe.service;
 
 import fr.cnd.auxclavierscitoyens.common.BusinessRuleException;
+import fr.cnd.auxclavierscitoyens.common.DuplicateResourceException;
 import fr.cnd.auxclavierscitoyens.common.MessageResponseDto;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
 import fr.cnd.auxclavierscitoyens.features.avatar.service.AvatarService;
@@ -92,6 +93,10 @@ public class EquipeService {
             throw new BusinessRuleException("Le tournoi a atteint sa capacité maximale de " + tournoi.getNbEquipes() + " équipes.");
         }
         String nom = request.nom().trim();
+        if (equipeRepository.existsByTournoiIdAndNomIgnoreCase(tournoiId, nom)) {
+            throw new DuplicateResourceException(
+                    "Une équipe porte déjà le nom « " + nom + " » dans ce tournoi.");
+        }
         String urlImage = request.urlImage() == null || request.urlImage().isBlank()
                 ? avatarService.buildEquipeLogoUrl(nom)
                 : request.urlImage().trim();
@@ -124,7 +129,13 @@ public class EquipeService {
         Equipe equipe = findEquipeInTournoi(tournoiId, equipeId);
         boolean nomUpdated = false;
         if (request.nom() != null && !request.nom().isBlank()) {
-            equipe.setNom(request.nom().trim());
+            String nom = request.nom().trim();
+            if (!nom.equalsIgnoreCase(equipe.getNom())
+                    && equipeRepository.existsByTournoiIdAndNomIgnoreCase(tournoiId, nom)) {
+                throw new DuplicateResourceException(
+                        "Une équipe porte déjà le nom « " + nom + " » dans ce tournoi.");
+            }
+            equipe.setNom(nom);
             nomUpdated = true;
         }
         if (request.urlImage() != null) {
@@ -168,6 +179,21 @@ public class EquipeService {
         Equipe equipe = findEquipeInTournoi(tournoiId, equipeId);
         Joueur joueur = joueurRepository.findById(joueurId)
                 .orElseThrow(() -> new ResourceNotFoundException("Joueur introuvable : " + joueurId));
+        if (equipe.getJoueurs().stream().anyMatch(j -> joueurId.equals(j.getId()))) {
+            throw new BusinessRuleException(
+                    "Le joueur « " + joueur.getTagname() + " » appartient déjà à cette équipe.");
+        }
+        List<Equipe> existingTeams = equipeRepository.findByTournoiIdAndJoueursId(tournoiId, joueurId);
+        if (!existingTeams.isEmpty()) {
+            Equipe existingTeam = existingTeams.get(0);
+            if (existingTeam.getId().equals(equipeId)) {
+                throw new BusinessRuleException(
+                        "Le joueur « " + joueur.getTagname() + " » appartient déjà à cette équipe.");
+            }
+            throw new BusinessRuleException(
+                    "Le joueur « " + joueur.getTagname() + " » appartient déjà à l'équipe « "
+                            + existingTeam.getNom() + " » dans ce tournoi.");
+        }
         equipe.ajouterJoueur(joueur);
         return toResponseDto(equipeRepository.save(equipe));
     }

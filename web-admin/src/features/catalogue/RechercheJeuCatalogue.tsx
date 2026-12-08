@@ -221,12 +221,12 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
               ))
             )}
             {autreSource && (
-              <li className="sticky bottom-0 border-t border-[#ECEEF3] bg-white">
+              <li className="sticky bottom-0 bg-white">
                 <button
                   type="button"
                   disabled={selectionEnCours !== null}
                   onClick={() => void rechercherSur(autreSource)}
-                  className="flex w-full items-center justify-center gap-2 px-3 py-2 text-xs font-semibold tracking-wider uppercase text-[#000091] hover:bg-[#F3F4F7] disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 px-3 py-2 text-xs tracking-wider uppercase text-[#000091] hover:bg-[#F3F4F7] disabled:opacity-60"
                 >
                   <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden />
                   Voir sur {libelleDe(autreSource)}

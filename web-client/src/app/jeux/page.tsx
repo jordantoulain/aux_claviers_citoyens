@@ -37,10 +37,10 @@ export default async function JeuxPage() {
               key={jeu.id}
               className="glass-panel-strong flex flex-col overflow-hidden"
             >
-              {jeu.urlImage ? (
+              {(jeu.urlImage || jeu.urlBanniere) ? (
                 <div className="relative h-48 w-full overflow-hidden bg-[#11141A]">
                   <img
-                    src={jeu.urlBanniere ?? jeu.urlImage ?? undefined}
+                    src={jeu.urlImage ?? jeu.urlBanniere ?? undefined}
                     alt={jeu.titre}
                     className="h-full w-full object-cover"
                   />

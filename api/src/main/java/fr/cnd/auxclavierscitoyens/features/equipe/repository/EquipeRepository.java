@@ -44,4 +44,22 @@ public interface EquipeRepository extends JpaRepository<Equipe, UUID> {
      * @return nombre d'équipes
      */
     long countByTournoiId(UUID tournoiId);
+
+    /**
+     * Vérifie si une équipe porte déjà ce nom dans un tournoi donné (insensible à la casse).
+     *
+     * @param tournoiId identifiant du tournoi
+     * @param nom       nom de l'équipe
+     * @return {@code true} si une équipe porte déjà ce nom dans ce tournoi
+     */
+    boolean existsByTournoiIdAndNomIgnoreCase(UUID tournoiId, String nom);
+
+    /**
+     * Recherche les équipes d'un tournoi auxquelles appartient un joueur donné.
+     *
+     * @param tournoiId identifiant du tournoi
+     * @param joueurId  identifiant du joueur
+     * @return liste des équipes concernées
+     */
+    List<Equipe> findByTournoiIdAndJoueursId(UUID tournoiId, UUID joueurId);
 }

@@ -256,7 +256,7 @@ export default function AdminJeuxPage() {
           return (
             <article
               key={jeu.id}
-              className="glass-panel-strong flex min-w-0 flex-col overflow-hidden"
+              className="glass-panel-strong flex min-w-0 flex-col"
             >
               {jeu.urlImage ? (
                 <div className="relative h-36 w-full overflow-hidden bg-[#11141A]">
