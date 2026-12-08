@@ -108,7 +108,7 @@ export function ClesApiCatalogueCard({ onChange }: Props) {
   };
 
   return (
-    <section className="glass-panel-strong space-y-4 p-6 md:col-span-2">
+    <section className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6 md:col-span-2">
       <h2 className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
         <KeyRound className="h-4 w-4" aria-hidden />
         Clés API des bases de données de jeux
@@ -148,7 +148,7 @@ export function ClesApiCatalogueCard({ onChange }: Props) {
               onSubmit={(e) => handleEnregistrer(e, source)}
               className="space-y-3 bg-white/60 p-4"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[#11141A]">
                   {source.libelle}
                 </h3>

@@ -31,8 +31,8 @@ export default function AdminDashboardPage() {
   const activeCount = tournois.filter((t) => t.statut).length;
 
   return (
-    <div className="space-y-10">
-      <section className="glass-panel-strong p-8">
+    <div className="space-y-6 sm:space-y-10">
+      <section className="glass-panel-strong p-5 sm:p-8">
         <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
           Back-office protégé
         </p>
@@ -84,7 +84,7 @@ export default function AdminDashboardPage() {
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Link
           href="/tournois"
-          className="glass-panel-strong flex items-center justify-between p-6 hover:bg-white"
+          className="glass-panel-strong flex items-center justify-between gap-4 p-5 hover:bg-white sm:p-6"
         >
           <div className="space-y-1">
             <Trophy className="h-5 w-5 text-[#000091]" />
@@ -100,7 +100,7 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/jeux"
-          className="glass-panel-strong flex items-center justify-between p-6 hover:bg-white"
+          className="glass-panel-strong flex items-center justify-between gap-4 p-5 hover:bg-white sm:p-6"
         >
           <div className="space-y-1">
             <Gamepad2 className="h-5 w-5 text-[#000091]" />
@@ -116,7 +116,7 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/joueurs"
-          className="glass-panel-strong flex items-center justify-between p-6 hover:bg-white"
+          className="glass-panel-strong flex items-center justify-between gap-4 p-5 hover:bg-white sm:p-6"
         >
           <div className="space-y-1">
             <Users className="h-5 w-5 text-[#000091]" />
@@ -132,14 +132,14 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* Tournois récents */}
-      <section className="glass-panel-strong p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <section className="glass-panel-strong space-y-4 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
             Tournois récents
           </h2>
           <Link
             href="/tournois"
-            className="text-xs font-semibold uppercase tracking-wider text-[#11141A] hover:text-[#000091]"
+            className="flex min-h-11 items-center text-xs font-semibold uppercase tracking-wider text-[#11141A] hover:text-[#000091]"
           >
             Ouvrir la gestion →
           </Link>
@@ -150,10 +150,10 @@ export default function AdminDashboardPage() {
             <Link
               key={t.id}
               href={`/tournois/${t.id}`}
-              className="flex flex-wrap items-center justify-between gap-4 bg-[#F4F6F9] px-5 py-3.5 hover:bg-white"
+              className="flex flex-wrap items-center justify-between gap-3 bg-[#F4F6F9] px-4 py-3.5 hover:bg-white sm:gap-4 sm:px-5"
             >
-              <div>
-                <p className="text-sm font-semibold text-[#11141A]">{t.nom}</p>
+              <div className="min-w-0">
+                <p className="break-words text-sm font-semibold text-[#11141A]">{t.nom}</p>
                 <p className="text-xs text-[#5A6270]">
                   {t.jeu.titre} · {t.nbEquipes} équipes max
                 </p>

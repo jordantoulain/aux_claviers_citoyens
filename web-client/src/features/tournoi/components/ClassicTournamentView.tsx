@@ -30,9 +30,9 @@ export function ClassicTournamentView({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Sous-navigation de la vue classique par contrastes de blanc */}
-      <div className="flex flex-wrap gap-1 bg-white/45 p-1">
+      <div className="grid grid-cols-3 gap-1 bg-white/45 p-1 sm:flex sm:flex-wrap">
         {(
           [
             { id: "classement", label: `Classement (${classement.length})` },
@@ -44,7 +44,7 @@ export function ClassicTournamentView({
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`px-5 py-2.5 text-xs font-medium tracking-wider uppercase transition-colors ${
+            className={`px-2 py-2.5 text-[11px] font-medium tracking-wider uppercase transition-colors sm:px-5 sm:text-xs ${
               tab === item.id
                 ? "bg-white text-[#11141A]"
                 : "bg-transparent text-[#5A6270] hover:bg-white/65 hover:text-[#11141A]"
@@ -56,14 +56,14 @@ export function ClassicTournamentView({
       </div>
 
       {tab === "classement" && (
-        <div className="space-y-8">
+        <div className="space-y-6 sm:space-y-8">
           {/* Podium Top 3 */}
           {classement.length > 0 && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {classement.slice(0, 3).map((team, idx) => (
                 <div
                   key={team.id}
-                  className={`p-6 transition-colors ${
+                  className={`min-w-0 p-5 transition-colors sm:p-6 ${
                     idx === 0
                       ? "bg-white"
                       : idx === 1
@@ -107,8 +107,8 @@ export function ClassicTournamentView({
                         {team.nom.slice(0, 2).toUpperCase()}
                       </div>
                     )}
-                    <div>
-                      <h3 className="text-base font-semibold text-[#11141A]">
+                    <div className="min-w-0">
+                      <h3 className="break-words text-base font-semibold text-[#11141A]">
                         {team.nom}
                       </h3>
                       <p className="text-xs text-[#5A6270]">
@@ -122,8 +122,64 @@ export function ClassicTournamentView({
             </div>
           )}
 
-          {/* Tableau complet du classement */}
-          <div className="glass-panel-strong overflow-x-auto">
+          {/* Classement complet en cartes (mobile) */}
+          <ol className="space-y-1.5 md:hidden">
+            {classement.length === 0 ? (
+              <li className="glass-panel-strong px-5 py-10 text-center text-sm text-[#5A6270]">
+                Aucune équipe inscrite pour le moment.
+              </li>
+            ) : (
+              classement.map((team, idx) => (
+                <li
+                  key={team.id}
+                  className={`space-y-2 px-4 py-3 ${
+                    idx % 2 === 0 ? "bg-white/75" : "bg-[#F6F7FA]/75"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="w-6 shrink-0 font-semibold tabular-nums text-[#11141A]">
+                      {idx + 1}
+                    </span>
+                    {team.urlImage ? (
+                      <img
+                        src={team.urlImage}
+                        alt={team.nom}
+                        className="h-8 w-8 shrink-0 bg-[#F3F4F7] object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#E9ECF2] text-[10px] font-semibold">
+                        {team.nom.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="min-w-0 flex-1 break-words text-sm font-medium text-[#11141A]">
+                      {team.nom}
+                    </span>
+                    <span className="shrink-0 text-base font-semibold tabular-nums text-[#11141A]">
+                      {team.points}{" "}
+                      <span className="text-[10px] font-medium uppercase text-[#5A6270]">
+                        pts
+                      </span>
+                    </span>
+                  </div>
+                  {team.joueurs.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pl-9">
+                      {team.joueurs.map((j) => (
+                        <span
+                          key={j.id}
+                          className="bg-[#EEF0F5] px-2.5 py-1 text-xs text-[#313844]"
+                        >
+                          {j.tagname}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              ))
+            )}
+          </ol>
+
+          {/* Tableau complet du classement (tablette et ordinateur) */}
+          <div className="glass-panel-strong hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#ECEEF3]/80 text-[11px] font-semibold tracking-wider uppercase text-[#5A6270]">
                 <tr>
@@ -215,7 +271,7 @@ export function ClassicTournamentView({
               );
               return (
                 <section key={round.id} className="space-y-3">
-                  <div className="flex items-center justify-between bg-white/85 px-6 py-3">
+                  <div className="flex items-center justify-between bg-white/85 px-4 py-3 sm:px-6">
                     <h3 className="text-xs font-semibold tracking-widest uppercase text-[#11141A]">
                       Round {round.numero}
                     </h3>
@@ -244,7 +300,7 @@ export function ClassicTournamentView({
                         return (
                           <div
                             key={match.id}
-                            className="glass-panel-strong p-5 space-y-3"
+                            className="glass-panel-strong min-w-0 space-y-3 p-4 sm:p-5"
                           >
                             <div className="flex items-center justify-between text-[11px] font-medium tracking-wider uppercase text-[#5A6270]">
                               <span>Match #{match.numero}</span>
@@ -269,13 +325,13 @@ export function ClassicTournamentView({
                                           }
                                         : undefined
                                     }
-                                    className={`flex items-center justify-between px-4 py-2.5 ${
+                                    className={`flex items-center justify-between gap-3 px-4 py-2.5 ${
                                       isWinner
                                         ? ""
                                         : "bg-[#F3F4F7] text-[#11141A]"
                                     }`}
                                   >
-                                    <span className="text-sm font-medium">
+                                    <span className="min-w-0 break-words text-sm font-medium">
                                       {p.equipeNom}
                                     </span>
                                     <span className="text-base font-semibold tabular-nums">
@@ -305,22 +361,22 @@ export function ClassicTournamentView({
             </div>
           ) : (
             equipes.map((team) => (
-              <div key={team.id} className="glass-panel-strong p-6 space-y-4">
+              <div key={team.id} className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     {team.urlImage ? (
                       <img
                         src={team.urlImage}
                         alt={team.nom}
-                        className="h-11 w-11 bg-[#F3F4F7] object-cover"
+                        className="h-11 w-11 shrink-0 bg-[#F3F4F7] object-cover"
                       />
                     ) : (
                       <div className="flex h-11 w-11 items-center justify-center bg-[#ECEEF3] text-xs font-semibold text-[#11141A]">
                         {team.nom.slice(0, 2).toUpperCase()}
                       </div>
                     )}
-                    <div>
-                      <h3 className="text-base font-semibold text-[#11141A]">
+                    <div className="min-w-0">
+                      <h3 className="break-words text-base font-semibold text-[#11141A]">
                         {team.nom}
                       </h3>
                       <p className="text-xs text-[#5A6270]">

@@ -24,8 +24,8 @@ export default async function EquipesPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="glass-panel-strong p-8">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="glass-panel-strong p-5 sm:p-8">
         <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
           Formations
         </p>

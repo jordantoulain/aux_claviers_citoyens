@@ -143,7 +143,7 @@ export function TournamentTemplateGenerator({
   };
 
   return (
-    <section className="glass-panel-strong space-y-6 p-6">
+    <section className="glass-panel-strong space-y-6 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#000091]">
@@ -194,7 +194,7 @@ export function TournamentTemplateGenerator({
               } ${!compatible ? "opacity-60" : ""}`}
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-semibold">{tpl.label}</p>
+                <p className="min-w-0 break-words text-sm font-semibold">{tpl.label}</p>
                 <span
                   className={`shrink-0 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                     isSelected

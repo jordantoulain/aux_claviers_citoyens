@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
+import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/", label: "Accueil" },
@@ -14,9 +15,13 @@ const NAV_LINKS = [
 
 export function TricolorShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // Le menu mobile est lié à la page sur laquelle il a été ouvert :
+  // il se referme donc automatiquement à chaque navigation.
+  const [menuOuvertSur, setMenuOuvertSur] = useState<string | null>(null);
+  const menuOuvert = menuOuvertSur === pathname;
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       {/* Liseret bleu-blanc-rouge fixe tout en haut de l'écran */}
       <div
         aria-hidden="true"
@@ -64,18 +69,29 @@ export function TricolorShell({ children }: { children: ReactNode }) {
 
       {/* Navigation principale épurée */}
       <header className="glass-panel-strong sticky top-1 z-40">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <Link href="/" className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:gap-4 lg:py-4">
+          <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3">
             <span
-              className="inline-block h-3 w-3 transition-colors duration-500"
+              className="inline-block h-3 w-3 shrink-0 transition-colors duration-500"
               style={{ backgroundColor: "var(--theme-accent)" }}
             />
-            <span className="text-sm font-semibold tracking-[0.12em] uppercase text-[#11141A]">
+            <span className="truncate text-xs font-semibold tracking-[0.12em] uppercase text-[#11141A] sm:text-sm">
               Aux Claviers Citoyens
             </span>
           </Link>
 
-          <nav className="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setMenuOuvertSur(menuOuvert ? null : pathname)}
+            aria-expanded={menuOuvert}
+            aria-controls="menu-principal"
+            aria-label={menuOuvert ? "Fermer le menu" : "Ouvrir le menu"}
+            className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#11141A] text-white lg:hidden"
+          >
+            {menuOuvert ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+
+          <nav className="hidden flex-wrap items-center gap-1 lg:flex">
             {NAV_LINKS.map((item) => {
               const active =
                 item.href === "/"
@@ -97,9 +113,37 @@ export function TricolorShell({ children }: { children: ReactNode }) {
             })}
           </nav>
         </div>
+
+        {/* Menu repliable pour mobile et tablette */}
+        {menuOuvert && (
+          <nav
+            id="menu-principal"
+            className="mx-auto grid max-w-7xl gap-1 border-t border-[#11141A]/10 px-4 pt-3 pb-4 sm:grid-cols-2 sm:px-6 lg:hidden"
+          >
+            {NAV_LINKS.map((item) => {
+              const active =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex min-h-11 items-center px-4 text-sm font-medium tracking-wider uppercase transition-colors ${
+                    active
+                      ? "bg-[#11141A] text-white"
+                      : "bg-white/60 text-[#49505C] hover:bg-white hover:text-[#11141A]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">{children}</main>
     </div>
   );
 }

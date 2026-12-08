@@ -240,7 +240,7 @@ export function RechercheJeuCatalogue({ onSelect }: Props) {
       <p className="text-[11px] text-[#5A6270]">
         Source : <span className="font-semibold">{libelleSource}</span> —
         modifiable dans{" "}
-        <Link href="/profil" className="text-[#000091] underline">
+        <Link href="/profil" className="inline-flex min-h-11 items-center text-[#000091] underline lg:min-h-0">
           Mon profil
         </Link>
         .

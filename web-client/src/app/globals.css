@@ -61,3 +61,18 @@ body {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
+
+/* Cibles tactiles d'au moins 44 px sur mobile et tablette.
+   Ajouter la classe "cible-compacte" pour exclure un contrôle décoratif. */
+@media (max-width: 1023.98px) {
+  button:not(.cible-compacte),
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]) {
+    min-height: 2.75rem;
+  }
+
+  button:not(.cible-compacte) {
+    min-width: 2.75rem;
+  }
+}

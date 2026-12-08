@@ -406,18 +406,18 @@ export default function AdminTournoiDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs font-medium tracking-wider uppercase text-[#5A6270]">
-        <Link href="/tournois" className="hover:text-[#11141A]">
+      <div className="flex min-w-0 items-center gap-2 text-xs font-medium tracking-wider uppercase text-[#5A6270]">
+        <Link href="/tournois" className="inline-flex min-h-11 shrink-0 items-center hover:text-[#11141A]">
           Tournois
         </Link>
         <span>/</span>
-        <span className="text-[#11141A]">{tournoi.nom}</span>
+        <span className="truncate text-[#11141A]">{tournoi.nom}</span>
       </div>
 
       {/* En-tête synthétique du tournoi */}
-      <header className="glass-panel-strong p-6 space-y-5">
+      <header className="glass-panel-strong space-y-5 p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -439,7 +439,7 @@ export default function AdminTournoiDetailPage() {
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-semibold text-[#11141A]">
+            <h1 className="break-words text-xl font-semibold text-[#11141A] sm:text-2xl">
               {tournoi.nom}
             </h1>
             <p className="text-xs text-[#5A6270]">
@@ -464,7 +464,7 @@ export default function AdminTournoiDetailPage() {
                 key={s.id}
                 type="button"
                 onClick={() => setActiveStep(s.id)}
-                className={`flex items-center gap-3 px-4 py-3 text-left transition-colors ${
+                className={`flex min-w-0 items-center gap-2 px-3 py-3 text-left transition-colors sm:gap-3 sm:px-4 ${
                   active
                     ? "bg-[#11141A] text-white"
                     : "bg-[#F3F4F7] text-[#11141A] hover:bg-white"
@@ -512,7 +512,7 @@ export default function AdminTournoiDetailPage() {
         </div>
       )}
       {champion && (
-        <div className="flex items-center gap-3 bg-[#000091] px-6 py-4 text-sm font-semibold text-white">
+        <div className="flex items-center gap-3 bg-[#000091] px-4 py-4 text-sm sm:px-6 font-semibold text-white">
           <Trophy className="h-5 w-5" />
           Vainqueur du tournoi : {champion.nom}
         </div>
@@ -520,7 +520,7 @@ export default function AdminTournoiDetailPage() {
 
       {/* ÉTAPE 1 : ÉQUIPES & JOUEURS */}
       {activeStep === 1 && (
-        <section className="glass-panel-strong space-y-6 p-6">
+        <section className="glass-panel-strong space-y-6 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-[#11141A]">
@@ -603,9 +603,9 @@ export default function AdminTournoiDetailPage() {
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {tournoi.equipes.map((team) => (
-                <div key={team.id} className="bg-white p-5 space-y-4">
+                <div key={team.id} className="space-y-4 bg-white p-4 sm:p-5">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       {team.urlImage && (
                         <img
                           src={team.urlImage}
@@ -613,8 +613,8 @@ export default function AdminTournoiDetailPage() {
                           className="h-10 w-10 shrink-0 bg-[#F3F4F7] object-cover"
                         />
                       )}
-                      <div>
-                        <h3 className="text-base font-semibold text-[#11141A]">
+                      <div className="min-w-0">
+                        <h3 className="break-words text-base font-semibold text-[#11141A]">
                           {team.nom}
                         </h3>
                         <p className="text-xs font-medium text-[#000091]">
@@ -625,7 +625,7 @@ export default function AdminTournoiDetailPage() {
                     <button
                       type="button"
                       onClick={() => void handleRemoveTeam(team.id)}
-                      className="bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
+                      className="flex shrink-0 items-center justify-center bg-[#F2F4F8] p-2 text-[#E1000F] hover:bg-[#E1000F] hover:text-white"
                       aria-label="Retirer l'équipe"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -647,6 +647,7 @@ export default function AdminTournoiDetailPage() {
                               void handleRemovePlayer(team.id, p.id)
                             }
                             className="text-[#E1000F]"
+                            aria-label={`Retirer ${p.tagname} de l'équipe`}
                           >
                             ×
                           </button>
@@ -659,7 +660,7 @@ export default function AdminTournoiDetailPage() {
                         <CustomSelect
                           size="sm"
                           variant="muted"
-                          className="flex-1"
+                          className="min-w-0 flex-1"
                           value={
                             selectedPlayerByTeam[team.id] ?? allPlayers[0].id
                           }
@@ -723,7 +724,7 @@ export default function AdminTournoiDetailPage() {
             <button
               type="button"
               onClick={() => setShowManualMode((v) => !v)}
-              className="flex w-full items-center justify-between px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-[#5A6270] hover:text-[#11141A]"
+              className="flex w-full items-center justify-between px-4 py-4 text-left text-xs font-semibold uppercase sm:px-6 tracking-wider text-[#5A6270] hover:text-[#11141A]"
             >
               <span>
                 Mode manuel avancé (ajouter des rounds ou matchs à la main)
@@ -736,10 +737,10 @@ export default function AdminTournoiDetailPage() {
             </button>
 
             {showManualMode && (
-              <div className="grid grid-cols-1 gap-6 px-6 pb-6 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 px-4 pb-4 sm:gap-6 sm:px-6 sm:pb-6 lg:grid-cols-2">
                 <form
                   onSubmit={handleCreateRound}
-                  className="bg-white p-5 space-y-3"
+                  className="space-y-3 bg-white p-4 sm:p-5"
                 >
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5A6270]">
                     Ajouter un round
@@ -781,7 +782,7 @@ export default function AdminTournoiDetailPage() {
 
                 <form
                   onSubmit={handleCreateMatch}
-                  className="bg-white p-5 space-y-3"
+                  className="space-y-3 bg-white p-4 sm:p-5"
                 >
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5A6270]">
                     Créer un match dans un round
@@ -847,7 +848,7 @@ export default function AdminTournoiDetailPage() {
 
       {/* ÉTAPE 3 : MATCHS & SCORES EN DIRECT */}
       {activeStep === 3 && (
-        <section className="glass-panel-strong space-y-6 p-6">
+        <section className="glass-panel-strong space-y-6 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-[#11141A]">
@@ -935,7 +936,7 @@ export default function AdminTournoiDetailPage() {
                         .length === 1 && maxScore > 0;
 
                     return (
-                      <div key={match.id} className="bg-white p-5 space-y-3">
+                      <div key={match.id} className="space-y-3 bg-white p-4 sm:p-5">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-semibold uppercase tracking-wider text-[#5A6270]">
                             Round {roundObj?.numero ?? "?"} — Match #
@@ -961,16 +962,16 @@ export default function AdminTournoiDetailPage() {
                             return (
                               <div
                                 key={p.equipeId}
-                                className={`flex items-center justify-between gap-2 px-3 py-2 ${
+                                className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:flex-nowrap ${
                                   isLeader
                                     ? "bg-[#11141A] text-white"
                                     : "bg-[#F3F4F7] text-[#11141A]"
                                 }`}
                               >
-                                <span className="truncate text-xs font-semibold">
+                                <span className="w-full min-w-0 break-words text-xs font-semibold sm:w-auto sm:truncate">
                                   {p.equipeNom}
                                 </span>
-                                <div className="flex items-center gap-1">
+                                <div className="ml-auto flex shrink-0 items-center gap-1">
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1040,7 +1041,7 @@ export default function AdminTournoiDetailPage() {
       {activeStep === 4 && (
         <div className="space-y-6">
           {/* Classement et attribution de points */}
-          <section className="glass-panel-strong space-y-4 p-6">
+          <section className="glass-panel-strong space-y-4 p-4 sm:p-6">
             <div className="flex items-center gap-2">
               <ListOrdered className="h-4 w-4 text-[#000091]" />
               <h2 className="text-base font-semibold text-[#11141A]">
@@ -1081,11 +1082,11 @@ export default function AdminTournoiDetailPage() {
                     </div>
 
                     {gameBaremes.length > 0 && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex w-full items-center gap-2 sm:w-auto">
                         <CustomSelect
                           size="sm"
                           variant="muted"
-                          className="min-w-44"
+                          className="min-w-0 flex-1 sm:min-w-44"
                           value={
                             selectedEventByTeam[team.id] ??
                             gameBaremes[0].evenementId
@@ -1121,7 +1122,7 @@ export default function AdminTournoiDetailPage() {
           {/* Paramètres généraux avec labels clairs et date pickers */}
           <form
             onSubmit={handleUpdateTournoi}
-            className="glass-panel-strong grid grid-cols-1 gap-4 p-6 md:grid-cols-3"
+            className="glass-panel-strong grid grid-cols-1 gap-4 p-4 sm:p-6 md:grid-cols-3"
           >
             <div className="md:col-span-3">
               <h2 className="text-base font-semibold text-[#11141A]">
@@ -1195,7 +1196,7 @@ export default function AdminTournoiDetailPage() {
               />
             </div>
 
-            <div className="flex items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <CustomCheckbox
                 checked={editStatut}
                 onChange={setEditStatut}
