@@ -16,14 +16,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UtilisateurRepository utilisateurRepository;
+    private final PolitiqueDoubleAuthentification politiqueDoubleAuthentification;
 
     /**
      * Initialise le service.
      *
-     * @param utilisateurRepository dépôt JPA utilisateur
+     * @param utilisateurRepository           dépôt JPA utilisateur
+     * @param politiqueDoubleAuthentification politique de double authentification
      */
-    public CustomUserDetailsService(UtilisateurRepository utilisateurRepository) {
+    public CustomUserDetailsService(
+            UtilisateurRepository utilisateurRepository,
+            PolitiqueDoubleAuthentification politiqueDoubleAuthentification) {
         this.utilisateurRepository = utilisateurRepository;
+        this.politiqueDoubleAuthentification = politiqueDoubleAuthentification;
     }
 
     @Override
@@ -31,6 +36,6 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Utilisateur utilisateur = utilisateurRepository.findByEmailIgnoreCase(username.trim())
                 .orElseThrow(() -> new UsernameNotFoundException("Compte introuvable : " + username));
-        return new UserPrincipal(utilisateur);
+        return new UserPrincipal(utilisateur, politiqueDoubleAuthentification.enrolementRequis(utilisateur));
     }
 }

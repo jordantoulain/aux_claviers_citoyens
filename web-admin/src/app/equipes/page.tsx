@@ -4,6 +4,8 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { CustomSelect } from "@/components/CustomSelect";
+import { useAuth } from "@/features/auth/AuthContext";
+import { estAdmin } from "@/features/auth/acces";
 import { equipeApi } from "@/features/equipe/equipeApi";
 import { EquipeDto } from "@/features/equipe/types";
 import { joueurApi } from "@/features/joueur/joueurApi";
@@ -12,6 +14,9 @@ import { tournoiApi } from "@/features/tournoi/tournoiApi";
 import { TournoiSummaryDto } from "@/features/tournoi/types";
 
 export default function AdminEquipesPage() {
+  const { user } = useAuth();
+  const admin = user ? estAdmin(user) : false;
+  const tournoisAttribues = user?.tournoisAttribues;
   const [tournois, setTournois] = useState<TournoiSummaryDto[]>([]);
   const [selectedTournoiId, setSelectedTournoiId] = useState("");
   const [equipes, setEquipes] = useState<EquipeDto[]>([]);
@@ -36,17 +41,24 @@ export default function AdminEquipesPage() {
   }, []);
 
   useEffect(() => {
+    if (!user) return;
     Promise.all([tournoiApi.listTournaments(), joueurApi.listPlayers()]).then(
-      async ([tList, jList]) => {
+      async ([toutes, jList]) => {
+        // Un jury ne gère que les tournois qui lui sont attribués
+        const tList = admin
+          ? toutes
+          : toutes.filter((t) => tournoisAttribues?.includes(t.id));
         setTournois(tList);
         setJoueurs(jList);
-        if (tList.length > 0) {
-          setSelectedTournoiId(tList[0].id);
-          await loadTeamsForTournoi(tList[0].id);
+        const demande = new URLSearchParams(window.location.search).get("tournoi");
+        const initial = tList.find((t) => t.id === demande) ?? tList[0];
+        if (initial) {
+          setSelectedTournoiId(initial.id);
+          await loadTeamsForTournoi(initial.id);
         }
       }
     );
-  }, [loadTeamsForTournoi]);
+  }, [user, admin, tournoisAttribues, loadTeamsForTournoi]);
 
   const handleSelectTournoi = async (tournoiId: string) => {
     setSelectedTournoiId(tournoiId);
@@ -180,22 +192,32 @@ export default function AdminEquipesPage() {
             Gestion des équipes
           </h1>
           <p className="mt-1 text-sm text-[#5A6270]">
-            Chaque équipe est rattachée à un tournoi et regroupe des joueurs de
-            la base.
+            {admin
+              ? "Chaque équipe est rattachée à un tournoi et regroupe des joueurs de la base."
+              : "Inscrivez les équipes dans les tournois qui vous sont attribués et affectez-leur des joueurs de la base."}
           </p>
         </div>
 
-        <CustomSelect
-          value={selectedTournoiId}
-          onChange={(val) => void handleSelectTournoi(val)}
-          variant="muted"
-          className="w-full sm:w-auto sm:min-w-64"
-          options={tournois.map((t) => ({
-            value: t.id,
-            label: `${t.nom} (${t.jeu.titre})`,
-          }))}
-        />
+        {tournois.length > 0 && (
+          <CustomSelect
+            value={selectedTournoiId}
+            onChange={(val) => void handleSelectTournoi(val)}
+            variant="muted"
+            className="w-full sm:w-auto sm:min-w-64"
+            options={tournois.map((t) => ({
+              value: t.id,
+              label: `${t.nom} (${t.jeu.titre})`,
+            }))}
+          />
+        )}
       </div>
+
+      {!admin && tournois.length === 0 && (
+        <p className="glass-panel-strong p-5 text-sm text-[#5A6270]">
+          Aucun tournoi ne vous est attribué pour le moment. Contactez un
+          administrateur.
+        </p>
+      )}
 
       {error && (
         <div className="bg-[#FFF1F2] px-5 py-3 text-xs font-medium text-[#E1000F]">
@@ -218,12 +240,14 @@ export default function AdminEquipesPage() {
               Inscrire une équipe dans {selectedTournoi.nom} ({equipes.length}{" "}
               / {selectedTournoi.nbEquipes})
             </span>
-            <Link
-              href={`/tournois/${selectedTournoi.id}`}
-              className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-wider text-[#000091]"
-            >
-              Console complète du tournoi →
-            </Link>
+            {admin && (
+              <Link
+                href={`/tournois/${selectedTournoi.id}`}
+                className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-wider text-[#000091]"
+              >
+                Console complète du tournoi →
+              </Link>
+            )}
           </div>
           <input
             type="text"

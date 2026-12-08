@@ -41,6 +41,7 @@ public class DoubleAuthentificationService {
     private final PasswordEncoder passwordEncoder;
     private final TotpService totpService;
     private final SecretCipher cipher;
+    private final PolitiqueDoubleAuthentification politique;
     private final String issuer;
     private final SecureRandom random = new SecureRandom();
 
@@ -52,6 +53,7 @@ public class DoubleAuthentificationService {
      * @param passwordEncoder       encodeur de mots de passe
      * @param totpService           calcul des codes TOTP
      * @param cipher                chiffrement des secrets
+     * @param politique             politique de double authentification obligatoire
      * @param issuer                nom du service affiché dans l'application d'authentification
      */
     public DoubleAuthentificationService(
@@ -60,12 +62,14 @@ public class DoubleAuthentificationService {
             PasswordEncoder passwordEncoder,
             TotpService totpService,
             SecretCipher cipher,
+            PolitiqueDoubleAuthentification politique,
             @Value("${app.security.totp.issuer:Aux claviers citoyens}") String issuer) {
         this.utilisateurService = utilisateurService;
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
         this.totpService = totpService;
         this.cipher = cipher;
+        this.politique = politique;
         this.issuer = issuer;
     }
 
@@ -125,7 +129,7 @@ public class DoubleAuthentificationService {
     }
 
     /**
-     * Désactive la double authentification.
+     * Désactive la double authentification (refusé lorsqu'elle est obligatoire).
      *
      * @param userId     compte connecté
      * @param motDePasse mot de passe actuel
@@ -133,6 +137,10 @@ public class DoubleAuthentificationService {
      */
     @Transactional
     public void desactiver(UUID userId, String motDePasse, String code) {
+        if (politique.isObligatoire()) {
+            throw new BusinessRuleException(
+                    "La double authentification est obligatoire et ne peut pas être désactivée.");
+        }
         Utilisateur utilisateur = utilisateurService.findEntityById(userId);
         verifierMotDePasse(utilisateur, motDePasse);
         if (!utilisateur.isTotpActive()) {

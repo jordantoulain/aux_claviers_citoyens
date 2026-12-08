@@ -2,13 +2,87 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Gamepad2, Trophy, Users } from "lucide-react";
+import { ArrowRight, Gamepad2, ShieldCheck, Trophy, Users } from "lucide-react";
+import { useAuth } from "@/features/auth/AuthContext";
+import { estAdmin } from "@/features/auth/acces";
 import { jeuApi } from "@/features/jeu/jeuApi";
 import { joueurApi } from "@/features/joueur/joueurApi";
 import { tournoiApi } from "@/features/tournoi/tournoiApi";
 import { TournoiSummaryDto } from "@/features/tournoi/types";
 
-export default function AdminDashboardPage() {
+export default function DashboardPage() {
+  const { user } = useAuth();
+  if (!user) return null;
+  return estAdmin(user) ? (
+    <AdminDashboard />
+  ) : (
+    <JuryDashboard tournoisAttribues={user.tournoisAttribues} />
+  );
+}
+
+/** Tableau de bord d'un jury : ses tournois attribués et l'accès à la gestion des équipes. */
+function JuryDashboard({ tournoisAttribues }: { tournoisAttribues: string[] }) {
+  const [tournois, setTournois] = useState<TournoiSummaryDto[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    tournoiApi
+      .listTournaments()
+      .then((t) => setTournois(t.filter((x) => tournoisAttribues.includes(x.id))))
+      .finally(() => setLoading(false));
+  }, [tournoisAttribues]);
+
+  return (
+    <div className="space-y-6 sm:space-y-10">
+      <section className="glass-panel-strong p-5 sm:p-8">
+        <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
+          <ShieldCheck className="h-4 w-4" aria-hidden />
+          Espace jury
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold text-[#11141A]">
+          Mes tournois
+        </h1>
+        <p className="mt-1 text-sm text-[#5A6270]">
+          Inscrivez les équipes et affectez-leur des joueurs sur les tournois
+          qui vous sont attribués.
+        </p>
+      </section>
+
+      <section className="glass-panel-strong space-y-4 p-5 sm:p-6">
+        <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
+          Tournois attribués ({loading ? "—" : tournois.length})
+        </h2>
+        {!loading && tournois.length === 0 && (
+          <p className="text-sm text-[#5A6270]">
+            Aucun tournoi ne vous est attribué pour le moment. Contactez un
+            administrateur.
+          </p>
+        )}
+        <div className="space-y-1.5">
+          {tournois.map((t) => (
+            <Link
+              key={t.id}
+              href={`/equipes?tournoi=${t.id}`}
+              className="flex flex-wrap items-center justify-between gap-3 bg-[#F4F6F9] px-4 py-3.5 hover:bg-white sm:gap-4 sm:px-5"
+            >
+              <div className="min-w-0">
+                <p className="break-words text-sm font-semibold text-[#11141A]">{t.nom}</p>
+                <p className="text-xs text-[#5A6270]">
+                  {t.jeu.titre} · {t.nbEquipes} équipes max
+                </p>
+              </div>
+              <span className="flex items-center gap-1 text-xs font-medium text-[#11141A]">
+                Gérer les équipes <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AdminDashboard() {
   const [tournois, setTournois] = useState<TournoiSummaryDto[]>([]);
   const [jeuxCount, setJeuxCount] = useState(0);
   const [joueursCount, setJoueursCount] = useState(0);

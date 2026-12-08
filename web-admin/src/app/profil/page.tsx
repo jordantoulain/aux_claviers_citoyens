@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useAuth } from "@/features/auth/AuthContext";
+import { estAdmin } from "@/features/auth/acces";
 import { DoubleAuthentificationCard } from "@/features/auth/DoubleAuthentificationCard";
 import { PasswordRules } from "@/features/auth/PasswordRules";
 import {
@@ -29,6 +30,8 @@ export default function ProfilPage() {
     user?.sourceCatalogue ?? "STEAM"
   );
 
+  const admin = user ? estAdmin(user) : false;
+
   const chargerSources = () =>
     catalogueApi
       .sources()
@@ -36,8 +39,8 @@ export default function ProfilPage() {
       .catch(() => setSources([]));
 
   useEffect(() => {
-    void chargerSources();
-  }, []);
+    if (admin) void chargerSources();
+  }, [admin]);
 
   useEffect(() => {
     if (user?.sourceCatalogue) setSource(user.sourceCatalogue);
@@ -92,7 +95,7 @@ export default function ProfilPage() {
     <div className="space-y-6 sm:space-y-8">
       <div className="glass-panel-strong p-5 sm:p-8">
         <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#000091]">
-          Compte administrateur
+          {admin ? "Compte administrateur" : "Compte jury"}
         </p>
         <h1 className="mt-2 text-2xl font-semibold text-[#11141A]">
           Mon profil
@@ -182,41 +185,44 @@ export default function ProfilPage() {
 
         <DoubleAuthentificationCard />
 
-        <form
-          onSubmit={handleUpdateSource}
-          className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6 md:col-span-2"
-        >
-          <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
-            Source de recherche de jeux
-          </h2>
-          <p className="text-xs text-[#5A6270]">
-            Base de données publique interrogée par la barre de recherche de la
-            page Jeux pour récupérer le nom, l&apos;image et la bannière.
-          </p>
-          <select
-            value={source}
-            onChange={(e) => setSource(e.target.value as SourceCatalogue)}
-            aria-label="Source de recherche de jeux"
-            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+        {admin && (
+          <form
+            onSubmit={handleUpdateSource}
+            className="glass-panel-strong min-w-0 space-y-4 p-5 sm:p-6 md:col-span-2"
           >
-            {sources.length === 0 && <option value={source}>{source}</option>}
-            {sources.map((s) => (
-              <option key={s.code} value={s.code} disabled={!s.disponible}>
-                {s.libelle}
-                {s.disponible ? "" : " — clé API manquante"}
-              </option>
-            ))}
-          </select>
-          <button
-            type="submit"
-            disabled={source === user.sourceCatalogue}
-            className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091] disabled:opacity-50"
-          >
-            Enregistrer la source
-          </button>
-        </form>
+            <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
+              Source de recherche de jeux
+            </h2>
+            <p className="text-xs text-[#5A6270]">
+              Base de données publique interrogée par la barre de recherche de la
+              page Jeux pour récupérer le nom, l&apos;image et la bannière.
+            </p>
+            <select
+              value={source}
+              onChange={(e) => setSource(e.target.value as SourceCatalogue)}
+              aria-label="Source de recherche de jeux"
+              className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+            >
+              {sources.length === 0 && <option value={source}>{source}</option>}
+              {sources.map((s) => (
+                <option key={s.code} value={s.code} disabled={!s.disponible}>
+                  {s.libelle}
+                  {s.disponible ? "" : " — clé API manquante"}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              disabled={source === user.sourceCatalogue}
+              className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091] disabled:opacity-50"
+            >
+              Enregistrer la source
+            </button>
+          </form>
 
-        <ClesApiCatalogueCard onChange={() => void chargerSources()} />
+        )}
+
+        {admin && <ClesApiCatalogueCard onChange={() => void chargerSources()} />}
       </div>
     </div>
   );
