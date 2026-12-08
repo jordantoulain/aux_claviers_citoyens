@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
  * Données d'inscription d'un nouvel administrateur.
  *
  * @param email      e-mail unique
- * @param motDePasse mot de passe (8 à 48 caractères)
+ * @param motDePasse mot de passe conforme à la politique ANSSI (12 à 128 caractères)
  * @param nom        nom d'affichage optionnel
  */
 public record RegisterRequestDto(
@@ -18,7 +18,7 @@ public record RegisterRequestDto(
         String email,
 
         @NotBlank(message = "Le mot de passe est obligatoire.")
-        @Size(min = 8, max = 48, message = "Le mot de passe doit contenir entre 8 et 48 caractères.")
+        @Size(min = 12, max = 128, message = "Le mot de passe doit contenir entre 12 et 128 caractères.")
         String motDePasse,
 
         @Size(max = 120, message = "Le nom ne doit pas dépasser 120 caractères.")

@@ -15,6 +15,8 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -25,11 +27,25 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.Serializable;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+
 /**
  * Service métier d'authentification et de gestion de session HTTP.
+ * <p>
+ * Lorsque la double authentification est active, la connexion se fait en deux étapes :
+ * le mot de passe ouvre une étape intermédiaire (non authentifiée, valable 5 minutes) qui
+ * doit être validée par un code TOTP ou un code de secours.
  */
 @Service
 public class AuthService {
+
+    /** Attribut de session portant l'étape intermédiaire de connexion (mot de passe validé). */
+    static final String PENDING_TOTP_ATTRIBUTE = "AUTH_TOTP_EN_ATTENTE";
+
+    private static final Duration PENDING_TOTP_TTL = Duration.ofMinutes(5);
 
     private final AuthenticationManager authenticationManager;
     private final UtilisateurRepository utilisateurRepository;
@@ -37,16 +53,32 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final SecurityContextRepository securityContextRepository;
     private final LoginAttemptService loginAttemptService;
+    private final PasswordPolicy passwordPolicy;
+    private final DoubleAuthentificationService doubleAuthentificationService;
+
+    /**
+     * Résultat de la première étape de connexion.
+     *
+     * @param utilisateur profil connecté ({@code null} si un code TOTP est requis)
+     * @param totpRequis  {@code true} si un code TOTP doit encore être saisi
+     */
+    public record LoginResult(AuthUserResponseDto utilisateur, boolean totpRequis) {
+    }
+
+    private record PendingTotpLogin(UUID userId, String email, Instant expiresAt) implements Serializable {
+    }
 
     /**
      * Initialise le service d'authentification.
      *
-     * @param authenticationManager     gestionnaire Spring Security
-     * @param utilisateurRepository     dépôt utilisateur
-     * @param utilisateurService        service utilisateur
-     * @param passwordEncoder           encodeur BCrypt
-     * @param securityContextRepository persistance du contexte de sécurité en session
-     * @param loginAttemptService       limitation des tentatives de connexion
+     * @param authenticationManager         gestionnaire Spring Security
+     * @param utilisateurRepository         dépôt utilisateur
+     * @param utilisateurService            service utilisateur
+     * @param passwordEncoder               encodeur de mots de passe (Argon2id)
+     * @param securityContextRepository     persistance du contexte de sécurité en session
+     * @param loginAttemptService           limitation des tentatives de connexion
+     * @param passwordPolicy                politique de mot de passe
+     * @param doubleAuthentificationService vérification du second facteur
      */
     public AuthService(
             AuthenticationManager authenticationManager,
@@ -54,24 +86,29 @@ public class AuthService {
             UtilisateurService utilisateurService,
             PasswordEncoder passwordEncoder,
             SecurityContextRepository securityContextRepository,
-            LoginAttemptService loginAttemptService) {
+            LoginAttemptService loginAttemptService,
+            PasswordPolicy passwordPolicy,
+            DoubleAuthentificationService doubleAuthentificationService) {
         this.authenticationManager = authenticationManager;
         this.utilisateurRepository = utilisateurRepository;
         this.utilisateurService = utilisateurService;
         this.passwordEncoder = passwordEncoder;
         this.securityContextRepository = securityContextRepository;
         this.loginAttemptService = loginAttemptService;
+        this.passwordPolicy = passwordPolicy;
+        this.doubleAuthentificationService = doubleAuthentificationService;
     }
 
     /**
-     * Authentifie l'utilisateur et stocke le contexte en session.
+     * Vérifie le mot de passe. Sans double authentification, la session est ouverte ;
+     * sinon une étape intermédiaire est enregistrée et un code TOTP est attendu.
      *
      * @param request      identifiants
      * @param httpRequest  requête HTTP
      * @param httpResponse réponse HTTP
-     * @return profil public connecté
+     * @return profil connecté, ou indication qu'un code TOTP est requis
      */
-    public AuthUserResponseDto login(
+    public LoginResult login(
             LoginRequestDto request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
@@ -85,10 +122,66 @@ public class AuthService {
             loginAttemptService.recordFailure(email);
             throw ex;
         }
+        UserPrincipal principal = (UserPrincipal) auth.getPrincipal();
+        Utilisateur utilisateur = utilisateurService.findEntityById(principal.getId());
+        upgradePasswordHash(utilisateur, request.motDePasse());
+
+        if (utilisateur.isTotpActive()) {
+            // Le mot de passe est correct mais la session n'est pas authentifiée tant que le
+            // second facteur n'est pas validé ; le compteur d'échecs n'est pas remis à zéro.
+            SecurityContextHolder.clearContext();
+            securityContextRepository.saveContext(SecurityContextHolder.createEmptyContext(), httpRequest, httpResponse);
+            httpRequest.getSession(true);
+            httpRequest.changeSessionId();
+            HttpSession session = httpRequest.getSession(false);
+            session.setAttribute(PENDING_TOTP_ATTRIBUTE,
+                    new PendingTotpLogin(utilisateur.getId(), email, Instant.now().plus(PENDING_TOTP_TTL)));
+            return new LoginResult(null, true);
+        }
+
         loginAttemptService.recordSuccess(email);
         saveSession(auth, httpRequest, httpResponse);
-        UserPrincipal principal = (UserPrincipal) auth.getPrincipal();
-        return getCurrentUserById(principal.getId());
+        return new LoginResult(toDto(utilisateur), false);
+    }
+
+    /**
+     * Seconde étape de connexion : valide le code TOTP (ou un code de secours) et ouvre la session.
+     *
+     * @param code         code saisi
+     * @param httpRequest  requête HTTP
+     * @param httpResponse réponse HTTP
+     * @return profil connecté
+     * @throws CredentialsExpiredException si aucune étape intermédiaire valide n'existe
+     * @throws BadCredentialsException     si le code est invalide
+     */
+    @Transactional
+    public AuthUserResponseDto loginTotp(
+            String code,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
+        HttpSession session = httpRequest.getSession(false);
+        Object attribute = session == null ? null : session.getAttribute(PENDING_TOTP_ATTRIBUTE);
+        if (!(attribute instanceof PendingTotpLogin pending) || Instant.now().isAfter(pending.expiresAt())) {
+            if (session != null) {
+                session.removeAttribute(PENDING_TOTP_ATTRIBUTE);
+            }
+            throw new CredentialsExpiredException("Étape de connexion expirée : saisissez à nouveau votre mot de passe.");
+        }
+        loginAttemptService.checkNotBlocked(pending.email());
+
+        Utilisateur utilisateur = utilisateurService.findEntityById(pending.userId());
+        if (!doubleAuthentificationService.verifierSecondFacteur(utilisateur, code)) {
+            loginAttemptService.recordFailure(pending.email());
+            throw new BadCredentialsException("Code de vérification invalide.");
+        }
+        utilisateurRepository.save(utilisateur);
+        session.removeAttribute(PENDING_TOTP_ATTRIBUTE);
+        loginAttemptService.recordSuccess(pending.email());
+
+        UserPrincipal principal = new UserPrincipal(utilisateur);
+        saveSession(new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities()),
+                httpRequest, httpResponse);
+        return toDto(utilisateur);
     }
 
     /**
@@ -120,10 +213,11 @@ public class AuthService {
         }
 
         String email = request.email().trim().toLowerCase();
+        String nom = request.nom() == null || request.nom().isBlank() ? null : request.nom().trim();
+        passwordPolicy.validate(request.motDePasse(), email, nom);
         if (utilisateurRepository.existsByEmailIgnoreCase(email)) {
             throw new DuplicateResourceException("Un compte utilise déjà cette adresse e-mail.");
         }
-        String nom = request.nom() == null || request.nom().isBlank() ? null : request.nom().trim();
         Utilisateur saved = utilisateurRepository.save(
                 new Utilisateur(email, passwordEncoder.encode(request.motDePasse()), nom));
 
@@ -132,7 +226,7 @@ public class AuthService {
             Authentication auth = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
             saveSession(auth, httpRequest, httpResponse);
         }
-        return new AuthUserResponseDto(saved.getId(), saved.getEmail(), saved.getNom(), saved.getSourceCatalogue());
+        return toDto(saved);
     }
 
     private static boolean isAuthenticated(Authentication authentication) {
@@ -150,12 +244,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthUserResponseDto getCurrentUser(Authentication authentication) {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-        return getCurrentUserById(principal.getId());
-    }
-
-    private AuthUserResponseDto getCurrentUserById(java.util.UUID userId) {
-        Utilisateur user = utilisateurService.findEntityById(userId);
-        return new AuthUserResponseDto(user.getId(), user.getEmail(), user.getNom(), user.getSourceCatalogue());
+        return toDto(utilisateurService.findEntityById(principal.getId()));
     }
 
     /**
@@ -173,6 +262,19 @@ public class AuthService {
         }
         securityContextRepository.saveContext(SecurityContextHolder.createEmptyContext(), httpRequest, httpResponse);
         return new MessageResponseDto("Déconnexion effectuée avec succès.");
+    }
+
+    private static AuthUserResponseDto toDto(Utilisateur user) {
+        return new AuthUserResponseDto(user.getId(), user.getEmail(), user.getNom(), user.getSourceCatalogue(),
+                user.isTotpActive());
+    }
+
+    /** Convertit une ancienne empreinte (BCrypt) en Argon2id après une vérification réussie. */
+    private void upgradePasswordHash(Utilisateur utilisateur, String rawPassword) {
+        if (passwordEncoder.upgradeEncoding(utilisateur.getMotDePasse())) {
+            utilisateur.setMotDePasse(passwordEncoder.encode(rawPassword));
+            utilisateurRepository.save(utilisateur);
+        }
     }
 
     private void saveSession(

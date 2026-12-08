@@ -14,5 +14,9 @@ spring:
     enabled: false
 
 app:
+  security:
+    totp:
+      # Clé de test uniquement (32 octets)
+      encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
   cors:
     allowed-origins: http://localhost:3000,http://localhost:3001

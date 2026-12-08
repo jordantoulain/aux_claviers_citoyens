@@ -2,6 +2,7 @@ package fr.cnd.auxclavierscitoyens.features.utilisateur.service;
 
 import fr.cnd.auxclavierscitoyens.common.BusinessRuleException;
 import fr.cnd.auxclavierscitoyens.common.DuplicateResourceException;
+import fr.cnd.auxclavierscitoyens.features.auth.service.PasswordPolicy;
 import fr.cnd.auxclavierscitoyens.features.catalogue.service.CatalogueProviderRegistry;
 import fr.cnd.auxclavierscitoyens.common.MessageResponseDto;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
@@ -26,21 +27,25 @@ public class UtilisateurService {
     private final UtilisateurRepository utilisateurRepository;
     private final PasswordEncoder passwordEncoder;
     private final CatalogueProviderRegistry catalogueProviderRegistry;
+    private final PasswordPolicy passwordPolicy;
 
     /**
      * Initialise le service utilisateur.
      *
      * @param utilisateurRepository dépôt JPA utilisateur
-     * @param passwordEncoder       encodeur BCrypt
+     * @param passwordEncoder       encodeur de mots de passe (Argon2id)
      * @param catalogueProviderRegistry registre des bases de données de jeux
+     * @param passwordPolicy        politique de mot de passe (ANSSI)
      */
     public UtilisateurService(
             UtilisateurRepository utilisateurRepository,
             PasswordEncoder passwordEncoder,
-            CatalogueProviderRegistry catalogueProviderRegistry) {
+            CatalogueProviderRegistry catalogueProviderRegistry,
+            PasswordPolicy passwordPolicy) {
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
         this.catalogueProviderRegistry = catalogueProviderRegistry;
+        this.passwordPolicy = passwordPolicy;
     }
 
     /**
@@ -97,7 +102,8 @@ public class UtilisateurService {
      * @param request     mot de passe actuel et nouveau mot de passe validé
      * @return confirmation
      * @throws AccessDeniedException si le compte modifié n'est pas celui de l'appelant
-     * @throws BusinessRuleException si le mot de passe actuel est incorrect
+     * @throws BusinessRuleException si le mot de passe actuel est incorrect, si le nouveau est
+     *                               identique ou s'il ne respecte pas la politique de mot de passe
      */
     @Transactional
     public MessageResponseDto updatePassword(UUID userId, UUID requesterId, UpdatePasswordRequestDto request) {
@@ -106,6 +112,10 @@ public class UtilisateurService {
         if (!passwordEncoder.matches(request.motDePasseActuel(), utilisateur.getMotDePasse())) {
             throw new BusinessRuleException("Le mot de passe actuel est incorrect.");
         }
+        if (request.nouveauMotDePasse().equals(request.motDePasseActuel())) {
+            throw new BusinessRuleException("Le nouveau mot de passe doit être différent de l'actuel.");
+        }
+        passwordPolicy.validate(request.nouveauMotDePasse(), utilisateur.getEmail(), utilisateur.getNom());
         utilisateur.setMotDePasse(passwordEncoder.encode(request.nouveauMotDePasse()));
         utilisateurRepository.save(utilisateur);
         return new MessageResponseDto("Mot de passe mis à jour avec succès.");

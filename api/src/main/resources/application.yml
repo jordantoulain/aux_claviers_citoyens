@@ -39,6 +39,12 @@ app:
       max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
       # Fenêtre d'observation et durée du blocage
       lock-duration: ${LOGIN_LOCK_DURATION:15m}
+    totp:
+      # Nom affiché dans l'application d'authentification
+      issuer: ${TOTP_ISSUER:Aux claviers citoyens}
+      # Clé AES-256 (Base64, 32 octets) chiffrant les secrets TOTP en base.
+      # Générer avec : openssl rand -base64 32 — vide = double authentification indisponible
+      encryption-key: ${TOTP_ENCRYPTION_KEY:}
 
   # Bases de données publiques de jeux vidéo (recherche dans le back-office)
   catalogue:
