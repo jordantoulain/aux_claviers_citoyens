@@ -72,7 +72,7 @@ public class JeuService {
         if (jeuRepository.existsByTitreIgnoreCase(titre)) {
             throw new DuplicateResourceException("Un jeu porte déjà le titre : " + titre);
         }
-        return toResponseDto(jeuRepository.save(new Jeu(titre, request.urlImage().trim())));
+        return toResponseDto(jeuRepository.save(new Jeu(titre, request.urlImage().trim(), blankToNull(request.urlBanniere()))));
     }
 
     /**
@@ -105,6 +105,9 @@ public class JeuService {
         }
         if (request.urlImage() != null && !request.urlImage().isBlank()) {
             jeu.setUrlImage(request.urlImage().trim());
+        }
+        if (request.urlBanniere() != null) {
+            jeu.setUrlBanniere(blankToNull(request.urlBanniere()));
         }
         return toResponseDto(jeuRepository.save(jeu));
     }
@@ -240,7 +243,7 @@ public class JeuService {
      * @return DTO résumé
      */
     public JeuSummaryResponseDto toSummaryDto(Jeu jeu) {
-        return new JeuSummaryResponseDto(jeu.getId(), jeu.getTitre(), jeu.getUrlImage());
+        return new JeuSummaryResponseDto(jeu.getId(), jeu.getTitre(), jeu.getUrlImage(), jeu.getUrlBanniere());
     }
 
     /**
@@ -253,6 +256,10 @@ public class JeuService {
         List<BaremeResponseDto> baremes = baremeRepository.findByJeuId(jeu.getId()).stream()
                 .map(b -> new BaremeResponseDto(b.getEvenement().getId(), b.getEvenement().getLibelle(), b.getPoints()))
                 .toList();
-        return new JeuResponseDto(jeu.getId(), jeu.getTitre(), jeu.getUrlImage(), baremes);
+        return new JeuResponseDto(jeu.getId(), jeu.getTitre(), jeu.getUrlImage(), jeu.getUrlBanniere(), baremes);
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

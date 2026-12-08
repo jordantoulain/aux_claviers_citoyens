@@ -1,8 +1,13 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { utilisateurApi } from "@/features/utilisateur/utilisateurApi";
+import { catalogueApi } from "@/features/catalogue/catalogueApi";
+import {
+  SourceCatalogue,
+  SourceCatalogueDto,
+} from "@/features/catalogue/types";
 
 export default function ProfilPage() {
   const { user, refreshUser } = useAuth();
@@ -12,6 +17,21 @@ export default function ProfilPage() {
   const [nouveauMotDePasse, setNouveauMotDePasse] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sources, setSources] = useState<SourceCatalogueDto[]>([]);
+  const [source, setSource] = useState<SourceCatalogue>(
+    user?.sourceCatalogue ?? "STEAM"
+  );
+
+  useEffect(() => {
+    catalogueApi
+      .sources()
+      .then(setSources)
+      .catch(() => setSources([]));
+  }, []);
+
+  useEffect(() => {
+    if (user?.sourceCatalogue) setSource(user.sourceCatalogue);
+  }, [user?.sourceCatalogue]);
 
   if (!user) return null;
 
@@ -23,6 +43,19 @@ export default function ProfilPage() {
       await utilisateurApi.updateDetails(user.id, { email, nom });
       await refreshUser();
       setMessage("Informations personnelles mises à jour.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Mise à jour échouée.");
+    }
+  };
+
+  const handleUpdateSource = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    try {
+      await utilisateurApi.updateDetails(user.id, { sourceCatalogue: source });
+      await refreshUser();
+      setMessage("Source de recherche de jeux mise à jour.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Mise à jour échouée.");
     }
@@ -133,6 +166,40 @@ export default function ProfilPage() {
             className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091]"
           >
             Modifier le mot de passe
+          </button>
+        </form>
+
+        <form
+          onSubmit={handleUpdateSource}
+          className="glass-panel-strong space-y-4 p-6 md:col-span-2"
+        >
+          <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
+            Source de recherche de jeux
+          </h2>
+          <p className="text-xs text-[#5A6270]">
+            Base de données publique interrogée par la barre de recherche de la
+            page Jeux pour récupérer le nom, l&apos;image et la bannière.
+          </p>
+          <select
+            value={source}
+            onChange={(e) => setSource(e.target.value as SourceCatalogue)}
+            aria-label="Source de recherche de jeux"
+            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+          >
+            {sources.length === 0 && <option value={source}>{source}</option>}
+            {sources.map((s) => (
+              <option key={s.code} value={s.code} disabled={!s.disponible}>
+                {s.libelle}
+                {s.disponible ? "" : " — clé API manquante"}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            disabled={source === user.sourceCatalogue}
+            className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091] disabled:opacity-50"
+          >
+            Enregistrer la source
           </button>
         </form>
       </div>

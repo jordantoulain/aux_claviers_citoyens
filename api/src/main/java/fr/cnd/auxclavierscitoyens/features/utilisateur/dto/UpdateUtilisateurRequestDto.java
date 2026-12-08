@@ -1,5 +1,6 @@
 package fr.cnd.auxclavierscitoyens.features.utilisateur.dto;
 
+import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param email nouvel e-mail (optionnel)
  * @param nom   nouveau nom (optionnel)
+ * @param sourceCatalogue base de données de jeux utilisée pour la recherche (optionnelle)
  */
 public record UpdateUtilisateurRequestDto(
         @Email(message = "L'adresse e-mail doit être valide.")
@@ -15,6 +17,8 @@ public record UpdateUtilisateurRequestDto(
         String email,
 
         @Size(max = 120, message = "Le nom ne doit pas dépasser 120 caractères.")
-        String nom
+        String nom,
+
+        SourceCatalogue sourceCatalogue
 ) {
 }

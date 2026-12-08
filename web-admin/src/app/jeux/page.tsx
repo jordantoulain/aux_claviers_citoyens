@@ -4,12 +4,15 @@ import { FormEvent, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { jeuApi } from "@/features/jeu/jeuApi";
 import { EvenementDto, JeuDto } from "@/features/jeu/types";
+import { RechercheJeuCatalogue } from "@/features/catalogue/RechercheJeuCatalogue";
+import { JeuCatalogueDetailDto } from "@/features/catalogue/types";
 
 export default function AdminJeuxPage() {
   const [jeux, setJeux] = useState<JeuDto[]>([]);
   const [evenements, setEvenements] = useState<EvenementDto[]>([]);
   const [titre, setTitre] = useState("");
   const [urlImage, setUrlImage] = useState("");
+  const [urlBanniere, setUrlBanniere] = useState("");
   const [libelle, setLibelle] = useState("");
   const [baremeInputs, setBaremeInputs] = useState<
     Record<string, { evenementId: string; points: number }>
@@ -35,14 +38,23 @@ export default function AdminJeuxPage() {
     setError(null);
     setMessage(null);
     try {
-      await jeuApi.createGame({ titre, urlImage });
+      await jeuApi.createGame({ titre, urlImage, urlBanniere });
       setTitre("");
       setUrlImage("");
+      setUrlBanniere("");
       setMessage("Jeu ajouté.");
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur création jeu.");
     }
+  };
+
+  const handleSelectCatalogue = (jeu: JeuCatalogueDetailDto) => {
+    setTitre(jeu.titre);
+    setUrlImage(jeu.urlImage ?? "");
+    setUrlBanniere(jeu.urlBanniere ?? "");
+    setError(null);
+    setMessage(`« ${jeu.titre} » importé depuis le catalogue : vérifiez puis créez le jeu.`);
   };
 
   const handleDeleteGame = async (jeuId: string) => {
@@ -140,6 +152,7 @@ export default function AdminJeuxPage() {
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[#5A6270]">
             Ajouter un jeu
           </h2>
+          <RechercheJeuCatalogue onSelect={handleSelectCatalogue} />
           <input
             type="text"
             required
@@ -156,6 +169,31 @@ export default function AdminJeuxPage() {
             placeholder="URL de l'image"
             className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
           />
+          <input
+            type="url"
+            value={urlBanniere}
+            onChange={(e) => setUrlBanniere(e.target.value)}
+            placeholder="URL de la bannière (optionnel)"
+            className="w-full bg-[#F3F4F7] px-4 py-3 text-sm text-[#11141A] focus:bg-white focus:outline-none"
+          />
+          {(urlImage || urlBanniere) && (
+            <div className="flex gap-3">
+              {urlImage && (
+                <img
+                  src={urlImage}
+                  alt="Aperçu de l'image"
+                  className="h-20 w-36 bg-[#ECEEF3] object-cover"
+                />
+              )}
+              {urlBanniere && (
+                <img
+                  src={urlBanniere}
+                  alt="Aperçu de la bannière"
+                  className="h-20 flex-1 bg-[#ECEEF3] object-cover"
+                />
+              )}
+            </div>
+          )}
           <button
             type="submit"
             className="bg-[#11141A] px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white hover:bg-[#000091]"
@@ -219,6 +257,13 @@ export default function AdminJeuxPage() {
               key={jeu.id}
               className="glass-panel-strong flex flex-col justify-between space-y-5 p-6"
             >
+              {jeu.urlBanniere && (
+                <img
+                  src={jeu.urlBanniere}
+                  alt=""
+                  className="-mx-6 -mt-6 h-28 w-[calc(100%+3rem)] max-w-none bg-[#ECEEF3] object-cover"
+                />
+              )}
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   {jeu.urlImage && (

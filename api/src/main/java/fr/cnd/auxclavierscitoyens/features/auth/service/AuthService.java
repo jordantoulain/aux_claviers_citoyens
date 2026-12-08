@@ -88,7 +88,7 @@ public class AuthService {
         loginAttemptService.recordSuccess(email);
         saveSession(auth, httpRequest, httpResponse);
         UserPrincipal principal = (UserPrincipal) auth.getPrincipal();
-        return new AuthUserResponseDto(principal.getId(), principal.getEmail(), principal.getNom());
+        return getCurrentUserById(principal.getId());
     }
 
     /**
@@ -132,7 +132,7 @@ public class AuthService {
             Authentication auth = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
             saveSession(auth, httpRequest, httpResponse);
         }
-        return new AuthUserResponseDto(saved.getId(), saved.getEmail(), saved.getNom());
+        return new AuthUserResponseDto(saved.getId(), saved.getEmail(), saved.getNom(), saved.getSourceCatalogue());
     }
 
     private static boolean isAuthenticated(Authentication authentication) {
@@ -150,8 +150,12 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthUserResponseDto getCurrentUser(Authentication authentication) {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-        Utilisateur user = utilisateurService.findEntityById(principal.getId());
-        return new AuthUserResponseDto(user.getId(), user.getEmail(), user.getNom());
+        return getCurrentUserById(principal.getId());
+    }
+
+    private AuthUserResponseDto getCurrentUserById(java.util.UUID userId) {
+        Utilisateur user = utilisateurService.findEntityById(userId);
+        return new AuthUserResponseDto(user.getId(), user.getEmail(), user.getNom(), user.getSourceCatalogue());
     }
 
     /**

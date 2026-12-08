@@ -2,6 +2,7 @@ package fr.cnd.auxclavierscitoyens.features.utilisateur.service;
 
 import fr.cnd.auxclavierscitoyens.common.BusinessRuleException;
 import fr.cnd.auxclavierscitoyens.common.DuplicateResourceException;
+import fr.cnd.auxclavierscitoyens.features.catalogue.service.CatalogueProviderRegistry;
 import fr.cnd.auxclavierscitoyens.common.MessageResponseDto;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
 import fr.cnd.auxclavierscitoyens.features.utilisateur.dto.UpdatePasswordRequestDto;
@@ -24,16 +25,22 @@ public class UtilisateurService {
 
     private final UtilisateurRepository utilisateurRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CatalogueProviderRegistry catalogueProviderRegistry;
 
     /**
      * Initialise le service utilisateur.
      *
      * @param utilisateurRepository dépôt JPA utilisateur
      * @param passwordEncoder       encodeur BCrypt
+     * @param catalogueProviderRegistry registre des bases de données de jeux
      */
-    public UtilisateurService(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder) {
+    public UtilisateurService(
+            UtilisateurRepository utilisateurRepository,
+            PasswordEncoder passwordEncoder,
+            CatalogueProviderRegistry catalogueProviderRegistry) {
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
+        this.catalogueProviderRegistry = catalogueProviderRegistry;
     }
 
     /**
@@ -73,6 +80,11 @@ public class UtilisateurService {
         }
         if (request.nom() != null) {
             utilisateur.setNom(request.nom().isBlank() ? null : request.nom().trim());
+        }
+        if (request.sourceCatalogue() != null) {
+            // Refuse une source sans clé API configurée côté serveur
+            catalogueProviderRegistry.require(request.sourceCatalogue());
+            utilisateur.setSourceCatalogue(request.sourceCatalogue());
         }
         return toResponseDto(utilisateurRepository.save(utilisateur));
     }
@@ -124,6 +136,7 @@ public class UtilisateurService {
      * @return DTO sans mot de passe
      */
     public UtilisateurResponseDto toResponseDto(Utilisateur utilisateur) {
-        return new UtilisateurResponseDto(utilisateur.getId(), utilisateur.getEmail(), utilisateur.getNom());
+        return new UtilisateurResponseDto(
+                utilisateur.getId(), utilisateur.getEmail(), utilisateur.getNom(), utilisateur.getSourceCatalogue());
     }
 }

@@ -30,6 +30,9 @@ public class Jeu {
     @Column(name = "url_image", length = 500)
     private String urlImage;
 
+    @Column(name = "url_banniere", length = 500)
+    private String urlBanniere;
+
     @OneToMany(mappedBy = "jeu", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Bareme> baremes = new ArrayList<>();
 
@@ -95,6 +98,32 @@ public class Jeu {
     /**
      * @return liste des barèmes
      */
+    /**
+     * Crée un jeu avec image et bannière.
+     *
+     * @param titre       titre unique
+     * @param urlImage    URL de l'image
+     * @param urlBanniere URL de la bannière (optionnelle)
+     */
+    public Jeu(String titre, String urlImage, String urlBanniere) {
+        this(titre, urlImage);
+        this.urlBanniere = urlBanniere;
+    }
+
+    /**
+     * @return URL de la bannière
+     */
+    public String getUrlBanniere() {
+        return urlBanniere;
+    }
+
+    /**
+     * @param urlBanniere URL de la bannière
+     */
+    public void setUrlBanniere(String urlBanniere) {
+        this.urlBanniere = urlBanniere;
+    }
+
     public List<Bareme> getBaremes() {
         return baremes;
     }

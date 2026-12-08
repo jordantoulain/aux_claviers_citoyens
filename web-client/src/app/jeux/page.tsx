@@ -38,9 +38,9 @@ export default async function JeuxPage() {
               className="glass-panel-strong flex flex-col justify-between p-6"
             >
               <div>
-                {jeu.urlImage && (
+                {(jeu.urlBanniere || jeu.urlImage) && (
                   <img
-                    src={jeu.urlImage}
+                    src={jeu.urlBanniere ?? jeu.urlImage ?? undefined}
                     alt={jeu.titre}
                     className="mb-5 h-40 w-full bg-[#ECEEF3] object-cover"
                   />
