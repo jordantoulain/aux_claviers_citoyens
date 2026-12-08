@@ -1,6 +1,6 @@
 package fr.cnd.auxclavierscitoyens.features.catalogue.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import fr.cnd.auxclavierscitoyens.common.ResourceNotFoundException;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueDetailDto;
 import fr.cnd.auxclavierscitoyens.features.catalogue.dto.JeuCatalogueResultatDto;
@@ -62,13 +62,13 @@ public class SteamCatalogueProvider implements CatalogueProvider {
             if (resultats.size() >= MAX_RESULTATS) {
                 break;
             }
-            if (!"app".equals(item.path("type").asText("app")) || !item.hasNonNull("id")) {
+            if (!"app".equals(item.path("type").asString("app")) || !item.hasNonNull("id")) {
                 continue;
             }
             resultats.add(new JeuCatalogueResultatDto(
-                    item.path("id").asText(),
-                    item.path("name").asText(),
-                    CatalogueSupport.httpsOrNull(item.path("tiny_image").asText(null))));
+                    item.path("id").asString(""),
+                    item.path("name").asString(""),
+                    CatalogueSupport.httpsOrNull(item.path("tiny_image").asString(null))));
         }
         return resultats;
     }
@@ -86,11 +86,11 @@ public class SteamCatalogueProvider implements CatalogueProvider {
             throw new ResourceNotFoundException("Jeu introuvable sur Steam : " + idExterne);
         }
         JsonNode data = entry.path("data");
-        String image = CatalogueSupport.httpsOrNull(data.path("header_image").asText(null));
+        String image = CatalogueSupport.httpsOrNull(data.path("header_image").asString(null));
         String banniere = CatalogueSupport.firstHttps(
-                data.path("background_raw").asText(null),
-                data.path("background").asText(null),
+                data.path("background_raw").asString(null),
+                data.path("background").asString(null),
                 image);
-        return new JeuCatalogueDetailDto(source(), idExterne, data.path("name").asText(), image, banniere);
+        return new JeuCatalogueDetailDto(source(), idExterne, data.path("name").asString(""), image, banniere);
     }
 }
