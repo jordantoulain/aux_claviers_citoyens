@@ -17,5 +17,9 @@ app:
   security:
     # Clé de test uniquement (32 octets)
     encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    totp:
+      # Les tests historiques se connectent sans second facteur ; le TOTP obligatoire est
+      # vérifié par JuryEtTotpObligatoireIntegrationTest, qui le réactive.
+      obligatoire: false
   cors:
     allowed-origins: http://localhost:3000,http://localhost:3001

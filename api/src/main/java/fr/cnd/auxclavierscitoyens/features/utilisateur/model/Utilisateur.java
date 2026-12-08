@@ -7,6 +7,7 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -18,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Entité JPA représentant un compte administrateur.
+ * Entité JPA représentant un compte du back-office (administrateur ou jury).
  */
 @Entity
 @Table(name = "utilisateur")
@@ -36,6 +37,16 @@ public class Utilisateur {
 
     @Column(length = 120)
     private String nom;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private RoleUtilisateur role = RoleUtilisateur.ADMIN;
+
+    /** Tournois attribués (comptes jury uniquement), chargés avec le compte pour le contrôle d'accès. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "jury_tournoi", joinColumns = @JoinColumn(name = "id_utilisateur"))
+    @Column(name = "id_tournoi", nullable = false)
+    private Set<UUID> tournoisAttribues = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "source_catalogue", nullable = false, length = 20)
@@ -135,6 +146,27 @@ public class Utilisateur {
      */
     public void setNom(String nom) {
         this.nom = nom;
+    }
+
+    /**
+     * @return rôle du compte
+     */
+    public RoleUtilisateur getRole() {
+        return role;
+    }
+
+    /**
+     * @param role rôle du compte
+     */
+    public void setRole(RoleUtilisateur role) {
+        this.role = role;
+    }
+
+    /**
+     * @return identifiants des tournois attribués (collection modifiable)
+     */
+    public Set<UUID> getTournoisAttribues() {
+        return tournoisAttribues;
     }
 
     /**

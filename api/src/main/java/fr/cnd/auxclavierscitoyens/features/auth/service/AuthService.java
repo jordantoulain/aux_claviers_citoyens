@@ -6,6 +6,7 @@ import fr.cnd.auxclavierscitoyens.features.auth.dto.AuthUserResponseDto;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.LoginRequestDto;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.RegisterRequestDto;
 import fr.cnd.auxclavierscitoyens.features.auth.model.UserPrincipal;
+import fr.cnd.auxclavierscitoyens.features.utilisateur.model.RoleUtilisateur;
 import fr.cnd.auxclavierscitoyens.features.utilisateur.model.Utilisateur;
 import fr.cnd.auxclavierscitoyens.features.utilisateur.repository.UtilisateurRepository;
 import fr.cnd.auxclavierscitoyens.features.utilisateur.service.UtilisateurService;
@@ -30,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -55,6 +57,7 @@ public class AuthService {
     private final LoginAttemptService loginAttemptService;
     private final PasswordPolicy passwordPolicy;
     private final DoubleAuthentificationService doubleAuthentificationService;
+    private final PolitiqueDoubleAuthentification politiqueDoubleAuthentification;
 
     /**
      * Résultat de la première étape de connexion.
@@ -79,6 +82,7 @@ public class AuthService {
      * @param loginAttemptService           limitation des tentatives de connexion
      * @param passwordPolicy                politique de mot de passe
      * @param doubleAuthentificationService vérification du second facteur
+     * @param politiqueDoubleAuthentification politique de double authentification obligatoire
      */
     public AuthService(
             AuthenticationManager authenticationManager,
@@ -88,7 +92,8 @@ public class AuthService {
             SecurityContextRepository securityContextRepository,
             LoginAttemptService loginAttemptService,
             PasswordPolicy passwordPolicy,
-            DoubleAuthentificationService doubleAuthentificationService) {
+            DoubleAuthentificationService doubleAuthentificationService,
+            PolitiqueDoubleAuthentification politiqueDoubleAuthentification) {
         this.authenticationManager = authenticationManager;
         this.utilisateurRepository = utilisateurRepository;
         this.utilisateurService = utilisateurService;
@@ -97,6 +102,7 @@ public class AuthService {
         this.loginAttemptService = loginAttemptService;
         this.passwordPolicy = passwordPolicy;
         this.doubleAuthentificationService = doubleAuthentificationService;
+        this.politiqueDoubleAuthentification = politiqueDoubleAuthentification;
     }
 
     /**
@@ -178,16 +184,34 @@ public class AuthService {
         session.removeAttribute(PENDING_TOTP_ATTRIBUTE);
         loginAttemptService.recordSuccess(pending.email());
 
-        UserPrincipal principal = new UserPrincipal(utilisateur);
-        saveSession(new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities()),
-                httpRequest, httpResponse);
+        saveSession(authentificationPour(utilisateur), httpRequest, httpResponse);
         return toDto(utilisateur);
+    }
+
+    /**
+     * Recharge le compte en session après un changement de son état de sécurité (activation du
+     * TOTP) : les droits du rôle remplacent l'accès limité à l'enrôlement.
+     *
+     * @param userId       compte connecté
+     * @param httpRequest  requête HTTP
+     * @param httpResponse réponse HTTP
+     */
+    @Transactional(readOnly = true)
+    public void rafraichirSession(UUID userId, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        saveSession(authentificationPour(utilisateurService.findEntityById(userId)), httpRequest, httpResponse);
+    }
+
+    private Authentication authentificationPour(Utilisateur utilisateur) {
+        UserPrincipal principal = new UserPrincipal(utilisateur,
+                politiqueDoubleAuthentification.enrolementRequis(utilisateur));
+        return new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
     }
 
     /**
      * Crée un compte administrateur.
      * <p>
-     * La création est réservée aux administrateurs déjà connectés. Seule exception : lorsque
+     * La création est réservée aux administrateurs déjà connectés (double authentification
+     * configurée ; un jury ne peut pas créer de compte). Seule exception : lorsque
      * aucun compte n'existe encore (premier démarrage), l'inscription anonyme est autorisée afin
      * de créer le compte initial, qui est alors connecté immédiatement. Un administrateur connecté
      * qui crée un compte conserve sa propre session.
@@ -207,7 +231,7 @@ public class AuthService {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         boolean callerAuthenticated = isAuthenticated(currentAuth);
-        if (!callerAuthenticated && utilisateurRepository.count() > 0) {
+        if (utilisateurRepository.count() > 0 && !isAdmin(currentAuth)) {
             throw new AccessDeniedException(
                     "La création de compte est réservée aux administrateurs connectés.");
         }
@@ -222,9 +246,8 @@ public class AuthService {
                 new Utilisateur(email, passwordEncoder.encode(request.motDePasse()), nom));
 
         if (!callerAuthenticated) {
-            UserPrincipal principal = new UserPrincipal(saved);
-            Authentication auth = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
-            saveSession(auth, httpRequest, httpResponse);
+            // Compte initial : la session ouverte est limitée à l'enrôlement TOTP s'il est obligatoire.
+            saveSession(authentificationPour(saved), httpRequest, httpResponse);
         }
         return toDto(saved);
     }
@@ -233,6 +256,11 @@ public class AuthService {
         return authentication != null
                 && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken);
+    }
+
+    private static boolean isAdmin(Authentication authentication) {
+        return isAuthenticated(authentication) && authentication.getAuthorities().stream()
+                .anyMatch(a -> RoleUtilisateur.ADMIN.autorite().equals(a.getAuthority()));
     }
 
     /**
@@ -264,9 +292,10 @@ public class AuthService {
         return new MessageResponseDto("Déconnexion effectuée avec succès.");
     }
 
-    private static AuthUserResponseDto toDto(Utilisateur user) {
+    private AuthUserResponseDto toDto(Utilisateur user) {
+        List<UUID> tournois = user.getTournoisAttribues().stream().sorted().toList();
         return new AuthUserResponseDto(user.getId(), user.getEmail(), user.getNom(), user.getSourceCatalogue(),
-                user.isTotpActive());
+                user.isTotpActive(), user.getRole(), politiqueDoubleAuthentification.isObligatoire(), tournois);
     }
 
     /** Convertit une ancienne empreinte (BCrypt) en Argon2id après une vérification réussie. */

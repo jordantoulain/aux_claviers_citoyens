@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { redirectionPour } from "./acces";
 import { authApi } from "./authApi";
 import { AuthUserDto } from "./types";
 
@@ -54,6 +55,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     void refreshUser();
   }, [isPublic, refreshUser]);
+
+  // Enrôlement TOTP imposé et pages réservées aux administrateurs
+  useEffect(() => {
+    if (isPublic || loading || !user) return;
+    const cible = redirectionPour(user, pathname);
+    if (cible) router.replace(cible);
+  }, [isPublic, loading, user, pathname, router]);
 
   const logout = async () => {
     try {

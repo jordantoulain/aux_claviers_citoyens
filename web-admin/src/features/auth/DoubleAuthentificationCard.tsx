@@ -15,10 +15,17 @@ type Etape = "repos" | "motDePasse" | "scan" | "codes";
 
 /**
  * Activation, désactivation et codes de secours de la double authentification (TOTP).
+ *
+ * En mode enrôlement (première connexion, TOTP obligatoire), l'activation démarre directement
+ * et ne peut pas être annulée. Lorsque le TOTP est obligatoire, il ne peut pas être désactivé.
  */
-export function DoubleAuthentificationCard() {
+export function DoubleAuthentificationCard({
+  enrolement = false,
+}: {
+  enrolement?: boolean;
+}) {
   const { user, refreshUser } = useAuth();
-  const [etape, setEtape] = useState<Etape>("repos");
+  const [etape, setEtape] = useState<Etape>(enrolement ? "motDePasse" : "repos");
   const [motDePasse, setMotDePasse] = useState("");
   const [code, setCode] = useState("");
   const [init, setInit] = useState<TotpInitialisationDto | null>(null);
@@ -28,6 +35,7 @@ export function DoubleAuthentificationCard() {
   const [envoi, setEnvoi] = useState(false);
 
   if (!user) return null;
+  const desactivable = !user.totpObligatoire;
 
   const executer = async (action: () => Promise<void>) => {
     setErreur(null);
@@ -90,7 +98,7 @@ export function DoubleAuthentificationCard() {
   };
 
   const annuler = () => {
-    setEtape("repos");
+    setEtape(enrolement ? "motDePasse" : "repos");
     setInit(null);
     setMotDePasse("");
     setCode("");
@@ -153,6 +161,7 @@ export function DoubleAuthentificationCard() {
       {etape !== "codes" && !user.totpActive && (
         <>
           <p className="text-xs text-[#5A6270]">
+            {user.totpObligatoire && "La double authentification est obligatoire. "}
             Ajoute un code à usage unique, généré par une application
             d&apos;authentification (FreeOTP, Aegis, Google Authenticator,
             Microsoft Authenticator…), en plus du mot de passe.
@@ -179,9 +188,11 @@ export function DoubleAuthentificationCard() {
               <button type="submit" disabled={envoi} className={BUTTON}>
                 Continuer
               </button>
-              <button type="button" onClick={annuler} className="px-3 text-xs text-[#5A6270] hover:underline">
-                Annuler
-              </button>
+              {!enrolement && (
+                <button type="button" onClick={annuler} className="min-h-11 px-3 text-xs text-[#5A6270] hover:underline">
+                  Annuler
+                </button>
+              )}
             </form>
           )}
 
@@ -220,8 +231,8 @@ export function DoubleAuthentificationCard() {
                   <button type="submit" disabled={envoi} className={BUTTON}>
                     Activer
                   </button>
-                  <button type="button" onClick={annuler} className="px-3 text-xs text-[#5A6270] hover:underline">
-                    Annuler
+                  <button type="button" onClick={annuler} className="min-h-11 px-3 text-xs text-[#5A6270] hover:underline">
+                    {enrolement ? "Recommencer" : "Annuler"}
                   </button>
                 </div>
               </div>
@@ -231,11 +242,20 @@ export function DoubleAuthentificationCard() {
       )}
 
       {etape !== "codes" && user.totpActive && (
-        <form onSubmit={handleDesactiver} className="space-y-3">
+        <form
+          onSubmit={(e) => {
+            if (desactivable) {
+              handleDesactiver(e);
+            } else {
+              e.preventDefault();
+            }
+          }}
+          className="space-y-3"
+        >
           <p className="text-xs text-[#5A6270]">
-            Un code est demandé à chaque connexion. Pour désactiver la double
-            authentification ou générer de nouveaux codes de secours, saisissez
-            le code actuel de votre application.
+            {desactivable
+              ? "Un code est demandé à chaque connexion. Pour désactiver la double authentification ou générer de nouveaux codes de secours, saisissez le code actuel de votre application."
+              : "Un code est demandé à chaque connexion. La double authentification est obligatoire pour tous les comptes : elle ne peut pas être désactivée. Pour générer de nouveaux codes de secours, saisissez le code actuel de votre application."}
           </p>
           <div className="flex flex-wrap gap-2">
             <input
@@ -249,15 +269,17 @@ export function DoubleAuthentificationCard() {
               aria-label="Code de vérification"
               className={`${INPUT} min-w-0 flex-1`}
             />
-            <input
-              type="password"
-              maxLength={128}
-              autoComplete="current-password"
-              value={motDePasse}
-              onChange={(e) => setMotDePasse(e.target.value)}
-              placeholder="Mot de passe (pour désactiver)"
-              className={`${INPUT} min-w-0 flex-1`}
-            />
+            {desactivable && (
+              <input
+                type="password"
+                maxLength={128}
+                autoComplete="current-password"
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+                placeholder="Mot de passe (pour désactiver)"
+                className={`${INPUT} min-w-0 flex-1`}
+              />
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -268,13 +290,15 @@ export function DoubleAuthentificationCard() {
             >
               Nouveaux codes de secours
             </button>
-            <button
-              type="submit"
-              disabled={envoi || motDePasse.length === 0}
-              className="bg-[#E1000F] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-50"
-            >
-              Désactiver
-            </button>
+            {desactivable && (
+              <button
+                type="submit"
+                disabled={envoi || motDePasse.length === 0}
+                className="bg-[#E1000F] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-50"
+              >
+                Désactiver
+              </button>
+            )}
           </div>
         </form>
       )}

@@ -1,8 +1,10 @@
 package fr.cnd.auxclavierscitoyens.features.utilisateur.repository;
 
+import fr.cnd.auxclavierscitoyens.features.utilisateur.model.RoleUtilisateur;
 import fr.cnd.auxclavierscitoyens.features.utilisateur.model.Utilisateur;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,4 +28,12 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, UUID> 
      * @return {@code true} si existant
      */
     boolean existsByEmailIgnoreCase(String email);
+
+    /**
+     * Liste les comptes d'un rôle.
+     *
+     * @param role rôle recherché
+     * @return comptes triés par e-mail
+     */
+    List<Utilisateur> findByRoleOrderByEmailAsc(RoleUtilisateur role);
 }

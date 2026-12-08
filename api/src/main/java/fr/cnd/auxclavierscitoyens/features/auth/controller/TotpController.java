@@ -8,10 +8,13 @@ import fr.cnd.auxclavierscitoyens.features.auth.dto.TotpDesactivationRequestDto;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.TotpInitialisationRequestDto;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.TotpInitialisationResponseDto;
 import fr.cnd.auxclavierscitoyens.features.auth.model.UserPrincipal;
+import fr.cnd.auxclavierscitoyens.features.auth.service.AuthService;
 import fr.cnd.auxclavierscitoyens.features.auth.service.DoubleAuthentificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,14 +32,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class TotpController {
 
     private final DoubleAuthentificationService doubleAuthentificationService;
+    private final AuthService authService;
 
     /**
      * Initialise le contrôleur.
      *
      * @param doubleAuthentificationService service de double authentification
+     * @param authService                   service d'authentification (mise à jour de la session)
      */
-    public TotpController(DoubleAuthentificationService doubleAuthentificationService) {
+    public TotpController(DoubleAuthentificationService doubleAuthentificationService, AuthService authService) {
         this.doubleAuthentificationService = doubleAuthentificationService;
+        this.authService = authService;
     }
 
     /**
@@ -55,18 +61,25 @@ public class TotpController {
     }
 
     /**
-     * Active la double authentification avec un premier code.
+     * Active la double authentification avec un premier code. La session reçoit ensuite les
+     * droits du rôle du compte (elle était limitée à l'enrôlement si le TOTP est obligatoire).
      *
-     * @param principal utilisateur connecté
-     * @param request   code TOTP
+     * @param principal    utilisateur connecté
+     * @param request      code TOTP
+     * @param httpRequest  requête HTTP
+     * @param httpResponse réponse HTTP
      * @return codes de secours (affichés une seule fois)
      */
     @Operation(summary = "Confirm and enable TOTP")
     @PostMapping("/activation")
     public TotpCodesSecoursResponseDto activer(
             @AuthenticationPrincipal UserPrincipal principal,
-            @Valid @RequestBody TotpCodeRequestDto request) {
-        return doubleAuthentificationService.activer(principal.getId(), request.code());
+            @Valid @RequestBody TotpCodeRequestDto request,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
+        TotpCodesSecoursResponseDto codes = doubleAuthentificationService.activer(principal.getId(), request.code());
+        authService.rafraichirSession(principal.getId(), httpRequest, httpResponse);
+        return codes;
     }
 
     /**

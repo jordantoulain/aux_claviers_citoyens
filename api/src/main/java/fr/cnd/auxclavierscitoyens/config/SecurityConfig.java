@@ -1,6 +1,7 @@
 package fr.cnd.auxclavierscitoyens.config;
 
 import fr.cnd.auxclavierscitoyens.common.ApiErrorResponse;
+import fr.cnd.auxclavierscitoyens.features.utilisateur.model.RoleUtilisateur;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,10 +34,17 @@ import java.util.Map;
 /**
  * Configuration Spring Security : accès public sur les routes GET métier, authentification par session
  * pour les mutations et la gestion des comptes, et politique CORS.
+ * <p>
+ * Rôles : {@code ADMIN} (accès complet) et {@code JURY} (équipes des tournois attribués). Une session
+ * dont le compte n'a pas encore configuré la double authentification obligatoire ne porte que
+ * l'autorité {@code ROLE_ENROLEMENT_TOTP} et n'accède qu'au profil courant et à l'activation du TOTP.
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private static final String ADMIN = RoleUtilisateur.ADMIN.name();
+    private static final String JURY = RoleUtilisateur.JURY.name();
 
     private final List<String> allowedOrigins;
     private final ObjectMapper objectMapper;
@@ -106,6 +114,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,
                                 "/api/auth/login", "/api/auth/login/totp", "/api/auth/register", "/api/auth/logout")
                         .permitAll()
+                        // Session en attente d'enrôlement TOTP : profil courant et activation uniquement
+                        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/totp/initialisation", "/api/auth/totp/activation")
+                        .authenticated()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/tournois/**",
                                 "/api/jeux/**",
@@ -114,7 +126,15 @@ public class SecurityConfig {
                                 "/api/rounds/**",
                                 "/api/avatars/**")
                         .permitAll()
-                        .anyRequest().hasRole("ADMIN"));
+                        // Compte personnel (profil, mot de passe, double authentification)
+                        .requestMatchers("/api/auth/totp/**", "/api/utilisateurs/**").hasAnyRole(ADMIN, JURY)
+                        // Points de classement : administrateurs uniquement
+                        .requestMatchers("/api/tournois/*/equipes/*/evenements/**").hasRole(ADMIN)
+                        // Équipes et joueurs des équipes : administrateurs, et jurys des tournois attribués
+                        // (l'attribution du tournoi est vérifiée par JuryService)
+                        .requestMatchers("/api/tournois/*/equipes", "/api/tournois/*/equipes/**")
+                        .hasAnyRole(ADMIN, JURY)
+                        .anyRequest().hasRole(ADMIN));
 
         return http.build();
     }
