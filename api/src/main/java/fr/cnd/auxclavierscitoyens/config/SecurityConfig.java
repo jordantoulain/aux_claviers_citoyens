@@ -13,7 +13,9 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -26,6 +28,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Configuration Spring Security : accès public sur les routes GET métier, authentification par session
@@ -100,7 +103,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/logout")
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/auth/login", "/api/auth/login/totp", "/api/auth/register", "/api/auth/logout")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/tournois/**",
@@ -126,13 +130,20 @@ public class SecurityConfig {
     }
 
     /**
-     * Encodeur de mots de passe BCrypt.
+     * Encodeur de mots de passe : Argon2id par défaut (recommandation ANSSI), BCrypt conservé
+     * pour vérifier les empreintes existantes, qui sont converties en Argon2id à la connexion.
      *
-     * @return instance {@link BCryptPasswordEncoder}
+     * @return encodeur délégant ({@code {argon2}} par défaut)
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder();
+        DelegatingPasswordEncoder encoder = new DelegatingPasswordEncoder("argon2", Map.of(
+                "argon2", Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8(),
+                "bcrypt", bcrypt));
+        // Anciennes empreintes BCrypt enregistrées sans préfixe {bcrypt}
+        encoder.setDefaultPasswordEncoderForMatches(bcrypt);
+        return encoder;
     }
 
     /**

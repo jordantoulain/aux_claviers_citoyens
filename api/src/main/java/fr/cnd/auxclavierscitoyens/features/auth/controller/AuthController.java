@@ -5,6 +5,8 @@ import fr.cnd.auxclavierscitoyens.config.OpenApiConfig;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.AuthUserResponseDto;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.LoginRequestDto;
 import fr.cnd.auxclavierscitoyens.features.auth.dto.RegisterRequestDto;
+import fr.cnd.auxclavierscitoyens.features.auth.dto.TotpChallengeResponseDto;
+import fr.cnd.auxclavierscitoyens.features.auth.dto.TotpCodeRequestDto;
 import fr.cnd.auxclavierscitoyens.features.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -41,20 +43,43 @@ public class AuthController {
     }
 
     /**
-     * Connecte un utilisateur et crée le cookie de session.
+     * Connecte un utilisateur et crée le cookie de session. Si la double authentification est
+     * active, répond HTTP 202 : le code TOTP doit être envoyé sur {@code /api/auth/login/totp}.
      *
      * @param request      identifiants
      * @param httpRequest  requête HTTP
      * @param httpResponse réponse HTTP
-     * @return profil public connecté
+     * @return profil public connecté (200) ou demande de code TOTP (202)
      */
-    @Operation(summary = "User login")
+    @Operation(summary = "User login (step 1: password)")
     @PostMapping("/login")
-    public AuthUserResponseDto login(
+    public ResponseEntity<Object> login(
             @Valid @RequestBody LoginRequestDto request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        return authService.login(request, httpRequest, httpResponse);
+        AuthService.LoginResult result = authService.login(request, httpRequest, httpResponse);
+        if (result.totpRequis()) {
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(new TotpChallengeResponseDto(true,
+                    "Saisissez le code à 6 chiffres de votre application d'authentification."));
+        }
+        return ResponseEntity.ok(result.utilisateur());
+    }
+
+    /**
+     * Seconde étape de connexion : valide le code TOTP ou un code de secours.
+     *
+     * @param request      code saisi
+     * @param httpRequest  requête HTTP
+     * @param httpResponse réponse HTTP
+     * @return profil public connecté
+     */
+    @Operation(summary = "User login (step 2: TOTP or recovery code)")
+    @PostMapping("/login/totp")
+    public AuthUserResponseDto loginTotp(
+            @Valid @RequestBody TotpCodeRequestDto request,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
+        return authService.loginTotp(request.code(), httpRequest, httpResponse);
     }
 
     /**

@@ -4,18 +4,18 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Requête de changement de mot de passe (8 à 48 caractères).
+ * Requête de changement de mot de passe (politique ANSSI : 12 à 128 caractères).
  *
  * @param motDePasseActuel  mot de passe actuel, exigé pour confirmer l'identité
  * @param nouveauMotDePasse nouveau mot de passe en clair
  */
 public record UpdatePasswordRequestDto(
         @NotBlank(message = "Le mot de passe actuel est obligatoire.")
-        @Size(max = 48, message = "Le mot de passe ne doit pas dépasser 48 caractères.")
+        @Size(max = 128, message = "Le mot de passe ne doit pas dépasser 128 caractères.")
         String motDePasseActuel,
 
         @NotBlank(message = "Le nouveau mot de passe est obligatoire.")
-        @Size(min = 8, max = 48, message = "Le mot de passe doit contenir entre 8 et 48 caractères.")
+        @Size(min = 12, max = 128, message = "Le mot de passe doit contenir entre 12 et 128 caractères.")
         String nouveauMotDePasse
 ) {
 }

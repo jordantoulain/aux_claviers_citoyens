@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
  * Identifiants de connexion.
  *
  * @param email      e-mail du compte
- * @param motDePasse mot de passe (8 à 48 caractères)
+ * @param motDePasse mot de passe
  */
 public record LoginRequestDto(
         @NotBlank(message = "L'adresse e-mail est obligatoire.")
@@ -16,7 +16,7 @@ public record LoginRequestDto(
         String email,
 
         @NotBlank(message = "Le mot de passe est obligatoire.")
-        @Size(min = 8, max = 48, message = "Le mot de passe doit contenir entre 8 et 48 caractères.")
+        @Size(max = 128, message = "Le mot de passe ne doit pas dépasser 128 caractères.")
         String motDePasse
 ) {
 }

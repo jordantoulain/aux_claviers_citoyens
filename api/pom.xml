@@ -52,6 +52,18 @@
         </dependency>
 
         <!-- Sécurité & Session -->
+        <!-- Argon2id (hachage des mots de passe recommandé par l'ANSSI) -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>1.80</version>
+        </dependency>
+        <!-- QR code d'enrôlement TOTP -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>

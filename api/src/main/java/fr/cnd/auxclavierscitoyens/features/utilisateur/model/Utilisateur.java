@@ -1,15 +1,20 @@
 package fr.cnd.auxclavierscitoyens.features.utilisateur.model;
 
 import fr.cnd.auxclavierscitoyens.features.catalogue.model.SourceCatalogue;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -35,6 +40,27 @@ public class Utilisateur {
     @Enumerated(EnumType.STRING)
     @Column(name = "source_catalogue", nullable = false, length = 20)
     private SourceCatalogue sourceCatalogue = SourceCatalogue.STEAM;
+
+    @Column(name = "totp_active", nullable = false)
+    private boolean totpActive;
+
+    /** Secret TOTP chiffré (AES-GCM), présent lorsque la double authentification est active. */
+    @Column(name = "totp_secret", length = 255)
+    private String totpSecret;
+
+    /** Secret TOTP chiffré en attente de confirmation par un premier code. */
+    @Column(name = "totp_secret_en_attente", length = 255)
+    private String totpSecretEnAttente;
+
+    /** Dernière période TOTP acceptée (protection contre le rejeu d'un code). */
+    @Column(name = "totp_dernier_pas")
+    private Long totpDernierPas;
+
+    /** Empreintes SHA-256 des codes de secours à usage unique. */
+    @ElementCollection
+    @CollectionTable(name = "utilisateur_code_secours", joinColumns = @JoinColumn(name = "utilisateur_id"))
+    @Column(name = "code_hache", nullable = false, length = 64)
+    private Set<String> codesSecours = new HashSet<>();
 
     /**
      * Constructeur JPA.
@@ -123,5 +149,68 @@ public class Utilisateur {
      */
     public void setSourceCatalogue(SourceCatalogue sourceCatalogue) {
         this.sourceCatalogue = sourceCatalogue;
+    }
+
+    /**
+     * @return {@code true} si la double authentification TOTP est active
+     */
+    public boolean isTotpActive() {
+        return totpActive;
+    }
+
+    /**
+     * @param totpActive état de la double authentification TOTP
+     */
+    public void setTotpActive(boolean totpActive) {
+        this.totpActive = totpActive;
+    }
+
+    /**
+     * @return secret TOTP chiffré
+     */
+    public String getTotpSecret() {
+        return totpSecret;
+    }
+
+    /**
+     * @param totpSecret secret TOTP chiffré
+     */
+    public void setTotpSecret(String totpSecret) {
+        this.totpSecret = totpSecret;
+    }
+
+    /**
+     * @return secret TOTP chiffré en attente de confirmation
+     */
+    public String getTotpSecretEnAttente() {
+        return totpSecretEnAttente;
+    }
+
+    /**
+     * @param totpSecretEnAttente secret TOTP chiffré en attente de confirmation
+     */
+    public void setTotpSecretEnAttente(String totpSecretEnAttente) {
+        this.totpSecretEnAttente = totpSecretEnAttente;
+    }
+
+    /**
+     * @return dernière période TOTP acceptée
+     */
+    public Long getTotpDernierPas() {
+        return totpDernierPas;
+    }
+
+    /**
+     * @param totpDernierPas dernière période TOTP acceptée
+     */
+    public void setTotpDernierPas(Long totpDernierPas) {
+        this.totpDernierPas = totpDernierPas;
+    }
+
+    /**
+     * @return empreintes des codes de secours restants (collection modifiable)
+     */
+    public Set<String> getCodesSecours() {
+        return codesSecours;
     }
 }
